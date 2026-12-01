@@ -19,6 +19,7 @@ import eu.europa.ted.eforms.sdk.component.SdkComponent;
 import eu.europa.ted.eforms.sdk.component.SdkComponentType;
 import eu.europa.ted.eforms.sdk.repository.SdkFieldRepository;
 import eu.europa.ted.eforms.sdk.repository.SdkNodeRepository;
+import eu.europa.ted.eforms.sdk.resource.SdkResourceLoader;
 
 /**
  * The fields of an SDK 1, read from its fields/fields.json.
@@ -29,7 +30,7 @@ public class SdkFieldRepositoryV1 extends SdkFieldRepository {
 
   /**
    * @param sdkVersion the version of the SDK
-   * @param sdkPath the folder of the SDK
+   * @param sdkRootPath the root SDK folder, which holds one folder per SDK version
    * @param nodeRepository the nodes of the same SDK, to link each field to its parent node; may be
    *        null to leave the parent nodes unlinked
    */
@@ -37,9 +38,9 @@ public class SdkFieldRepositoryV1 extends SdkFieldRepository {
   // file to read. They use SdkRepositoryFactory, which creates this class, and this class passes
   // the file of its own SDK version.
   @SuppressWarnings("removal")
-  public SdkFieldRepositoryV1(final String sdkVersion, final Path sdkPath,
+  public SdkFieldRepositoryV1(final String sdkVersion, final Path sdkRootPath,
       final SdkNodeRepository nodeRepository) throws InstantiationException {
-    super(sdkVersion, sdkPath.resolve(SdkConstants.SdkResource.FIELDS_JSON.getPath()),
-        nodeRepository);
+    super(sdkVersion, SdkResourceLoader.getResourceAsPath(sdkVersion,
+        SdkConstants.SdkResource.FIELDS_JSON, sdkRootPath), nodeRepository);
   }
 }

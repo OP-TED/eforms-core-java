@@ -38,7 +38,7 @@ class SdkFieldRepositoryTest {
   private static final String SDK_2 = "2.0";
 
   /**
-   * The folders of the SDKs, one per version. The two hold different fields on purpose, so that a
+   * The root SDK folder, which holds one folder per SDK version. The two hold different fields on purpose, so that a
    * test can tell which one was read.
    */
   private static final Path SDK_ROOT = Path.of("src", "test", "resources", "sdk-fixture");
@@ -47,21 +47,20 @@ class SdkFieldRepositoryTest {
   private static final String FIELD_OF_THE_FWD_FILE = "BT-Fwd-Only";
 
   /**
-   * The fields of SDK 2 without their map of stable identifiers, as in an SDK exported without it,
-   * such as 2.0.0-alpha.5.
+   * The root of an SDK 2 whose fields come without their map of stable identifiers, as in an SDK
+   * exported without it, such as 2.0.0-alpha.5.
    */
-  private static final String SDK_2_WITHOUT_STABLE_IDS = "2.0-without-stable-ids";
+  private static final Path SDK_ROOT_WITHOUT_STABLE_IDS =
+      Path.of("src", "test", "resources", "sdk-fixture-without-stable-ids");
 
   private static SdkFieldRepository ofSdk1() throws InstantiationException {
-    final Path sdk = SDK_ROOT.resolve(SDK_1);
-    return SdkRepositoryFactory.getSdkFieldRepository(SDK_1, sdk,
-        SdkRepositoryFactory.getSdkNodeRepository(SDK_1, sdk));
+    return SdkRepositoryFactory.getSdkFieldRepository(SDK_1, SDK_ROOT,
+        SdkRepositoryFactory.getSdkNodeRepository(SDK_1, SDK_ROOT));
   }
 
   private static SdkFieldRepository ofSdk2() throws InstantiationException {
-    final Path sdk = SDK_ROOT.resolve(SDK_2);
-    return SdkRepositoryFactory.getSdkFieldRepository(SDK_2, sdk,
-        SdkRepositoryFactory.getSdkNodeRepository(SDK_2, sdk));
+    return SdkRepositoryFactory.getSdkFieldRepository(SDK_2, SDK_ROOT,
+        SdkRepositoryFactory.getSdkNodeRepository(SDK_2, SDK_ROOT));
   }
 
   @Test
@@ -209,7 +208,7 @@ class SdkFieldRepositoryTest {
   @Test
   void testTheDisclosureFieldsDefaultWhenTheSdkGivesNoStableIds() throws InstantiationException {
     final SdkFieldRepository fields = SdkRepositoryFactory.getSdkFieldRepository(SDK_2,
-        SDK_ROOT.resolve(SDK_2_WITHOUT_STABLE_IDS), null);
+        SDK_ROOT_WITHOUT_STABLE_IDS, null);
 
     assertEquals("BT-198-notice", fields.getFieldIdByStableId("disclosureDate"));
     assertNull(fields.getFieldIdByStableId("noticeSubType"),
@@ -251,9 +250,9 @@ class SdkFieldRepositoryTest {
   @Test
   void testWithoutTheNodesTheFieldsHaveNoParentNode() throws InstantiationException {
     final SdkFieldRepository ofSdk1 =
-        SdkRepositoryFactory.getSdkFieldRepository(SDK_1, SDK_ROOT.resolve(SDK_1), null);
+        SdkRepositoryFactory.getSdkFieldRepository(SDK_1, SDK_ROOT, null);
     final SdkFieldRepository ofSdk2 =
-        SdkRepositoryFactory.getSdkFieldRepository(SDK_2, SDK_ROOT.resolve(SDK_2), null);
+        SdkRepositoryFactory.getSdkFieldRepository(SDK_2, SDK_ROOT, null);
 
     assertNull(ofSdk1.get("BT-Plain").getParentNode());
     assertNull(ofSdk2.get("BT-Plain").getParentNode());

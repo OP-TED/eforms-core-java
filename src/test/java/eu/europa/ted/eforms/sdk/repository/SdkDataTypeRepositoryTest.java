@@ -30,17 +30,17 @@ class SdkDataTypeRepositoryTest {
   private static final String SDK_2 = "2.0";
 
   /**
-   * The folders of the SDKs, one per version. Only the one of SDK 2 holds a
+   * The root SDK folder, which holds one folder per SDK version. Only the one of SDK 2 holds a
    * fields/fwd/data-types.json, deliberately different from the resource.
    */
   private static final Path SDK_ROOT = Path.of("src", "test", "resources", "sdk-fixture");
 
   private static SdkDataTypeRepository ofSdk1() throws InstantiationException {
-    return SdkRepositoryFactory.getSdkDataTypeRepository(SDK_1, SDK_ROOT.resolve(SDK_1));
+    return SdkRepositoryFactory.getSdkDataTypeRepository(SDK_1, SDK_ROOT);
   }
 
   private static SdkDataTypeRepository ofSdk2() throws InstantiationException {
-    return SdkRepositoryFactory.getSdkDataTypeRepository(SDK_2, SDK_ROOT.resolve(SDK_2));
+    return SdkRepositoryFactory.getSdkDataTypeRepository(SDK_2, SDK_ROOT);
   }
 
   @Test
@@ -167,5 +167,17 @@ class SdkDataTypeRepositoryTest {
   @SuppressWarnings("removal")
   void testTheConstructorWithoutArgumentsReadsTheResource() {
     assertEquals(23, new SdkDataTypeRepository().size());
+  }
+
+  /**
+   * The constructor that takes the folder of an SDK reads the data types of that SDK, or the
+   * resource of this library when the SDK publishes none, as released in 2.0.0-alpha.1.
+   */
+  @Test
+  @SuppressWarnings("removal")
+  void testTheConstructorWithTheSdkFolderReadsTheDataTypesOfThatSdk()
+      throws InstantiationException {
+    assertEquals(ofSdk1(), new SdkDataTypeRepository(SDK_ROOT.resolve(SDK_1)));
+    assertEquals(ofSdk2(), new SdkDataTypeRepository(SDK_ROOT.resolve(SDK_2)));
   }
 }

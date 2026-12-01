@@ -1,3 +1,18 @@
+# Changes since 2.0.0-alpha.1
+
+These changes are on the `develop` branch and will be part of the next pre-release.
+
+## What you need to change
+
+- **`SdkRepositoryFactory` takes the root SDK folder**: `getSdkNodeRepository`, `getSdkFieldRepository` and `getSdkDataTypeRepository` now take the SDK version and the root SDK folder, like `SdkResourceLoader`. If you passed the folder of one SDK version, pass the root SDK folder instead.
+- `getSdkDataTypeRepository` now declares `InstantiationException`.
+- The constructor `SdkDataTypeRepository(Path)` is deprecated. Use `SdkRepositoryFactory.getSdkDataTypeRepository` instead.
+
+## Improvements
+
+- `SdkRepositoryFactory` also gives the code lists and the notice types of an SDK (`getSdkCodelistRepository`, `getSdkNoticeTypeRepository`).
+- When an SDK cannot be loaded, for example because a file is missing, the error now names the reason.
+
 # eForms Core Library 2.0.0-alpha.1 Release Notes
 
 The eForms Core Library is a collection of utilities used by the EFX Toolkit for Java Developers and other eForms applications.

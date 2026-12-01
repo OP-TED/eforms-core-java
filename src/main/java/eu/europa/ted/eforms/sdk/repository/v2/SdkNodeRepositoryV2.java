@@ -20,6 +20,7 @@ import eu.europa.ted.eforms.sdk.SdkConstants;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
 import eu.europa.ted.eforms.sdk.component.SdkComponentType;
 import eu.europa.ted.eforms.sdk.repository.SdkNodeRepository;
+import eu.europa.ted.eforms.sdk.resource.SdkResourceLoader;
 
 /**
  * The nodes of an SDK 2, read from its fields/fwd/nodes.json (TEDEFO-5228), with the map of stable
@@ -31,15 +32,16 @@ public class SdkNodeRepositoryV2 extends SdkNodeRepository {
 
   /**
    * @param sdkVersion the version of the SDK
-   * @param sdkPath the folder of the SDK
+   * @param sdkRootPath the root SDK folder, which holds one folder per SDK version
    */
   // The constructor of the base class is deprecated because applications should not choose the
   // file to read. They use SdkRepositoryFactory, which creates this class, and this class passes
   // the file of its own SDK version.
   @SuppressWarnings("removal")
-  public SdkNodeRepositoryV2(final String sdkVersion, final Path sdkPath)
+  public SdkNodeRepositoryV2(final String sdkVersion, final Path sdkRootPath)
       throws InstantiationException {
-    super(sdkVersion, sdkPath.resolve(SdkConstants.SdkResource.FIELDS_FWD_NODES_JSON.getPath()));
+    super(sdkVersion, SdkResourceLoader.getResourceAsPath(sdkVersion,
+        SdkConstants.SdkResource.FIELDS_FWD_NODES_JSON, sdkRootPath));
   }
 
   @Override

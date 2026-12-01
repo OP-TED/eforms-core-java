@@ -14,13 +14,16 @@
 package eu.europa.ted.eforms.sdk.repository;
 
 import java.nio.file.Path;
+import eu.europa.ted.eforms.sdk.SdkConstants;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
 import eu.europa.ted.eforms.sdk.component.SdkComponentFactory;
 import eu.europa.ted.eforms.sdk.component.SdkComponentType;
+import eu.europa.ted.eforms.sdk.resource.SdkResourceLoader;
 
 /**
- * Gives the repositories of an SDK version. Each SDK version keeps its metadata in its own files,
- * so each has its own repositories, registered with {@link SdkComponent} for its major version.
+ * Gives the repositories of an SDK version, found in the root SDK folder. Where SDK versions keep
+ * the same metadata in different files, each version has its own repository, registered with
+ * {@link SdkComponent} for its major version.
  */
 public class SdkRepositoryFactory extends SdkComponentFactory {
   public static final SdkRepositoryFactory INSTANCE = new SdkRepositoryFactory();
@@ -31,43 +34,65 @@ public class SdkRepositoryFactory extends SdkComponentFactory {
 
   /**
    * @param sdkVersion the version of the SDK
-   * @param sdkPath the folder of the SDK
+   * @param sdkRootPath the root SDK folder, which holds one folder per SDK version
    * @return the nodes of that SDK, by identifier
    * @throws InstantiationException if the nodes cannot be read for this SDK version
    */
   public static SdkNodeRepository getSdkNodeRepository(final String sdkVersion,
-      final Path sdkPath) throws InstantiationException {
+      final Path sdkRootPath) throws InstantiationException {
     return SdkRepositoryFactory.INSTANCE.getComponentImpl(sdkVersion,
-        SdkComponentType.NODE_REPOSITORY, SdkNodeRepository.class, sdkVersion, sdkPath);
+        SdkComponentType.NODE_REPOSITORY, SdkNodeRepository.class, sdkVersion, sdkRootPath);
   }
 
   /**
    * @param sdkVersion the version of the SDK
-   * @param sdkPath the folder of the SDK
+   * @param sdkRootPath the root SDK folder, which holds one folder per SDK version
    * @param nodeRepository the nodes of the same SDK, to link each field to its parent node; may be
    *        null to leave the parent nodes unlinked
    * @return the fields of that SDK, by identifier
    * @throws InstantiationException if the fields cannot be read for this SDK version
    */
   public static SdkFieldRepository getSdkFieldRepository(final String sdkVersion,
-      final Path sdkPath, final SdkNodeRepository nodeRepository) throws InstantiationException {
+      final Path sdkRootPath, final SdkNodeRepository nodeRepository)
+      throws InstantiationException {
     return SdkRepositoryFactory.INSTANCE.getComponentImpl(sdkVersion,
-        SdkComponentType.FIELD_REPOSITORY, SdkFieldRepository.class, sdkVersion, sdkPath,
+        SdkComponentType.FIELD_REPOSITORY, SdkFieldRepository.class, sdkVersion, sdkRootPath,
         nodeRepository);
   }
 
   /**
-   * The data types do not depend on the SDK version: they are read from the
-   * fields/fwd/data-types.json of the SDK, or from the resource of this library for an SDK that
-   * publishes none (SDK 1). The version is asked for all the same, so that every repository of an
-   * SDK is obtained in the same way.
-   *
    * @param sdkVersion the version of the SDK
-   * @param sdkPath the folder of the SDK
+   * @param sdkRootPath the root SDK folder, which holds one folder per SDK version
    * @return the data types of that SDK, by identifier
+   * @throws InstantiationException if the data types cannot be read for this SDK version
    */
   public static SdkDataTypeRepository getSdkDataTypeRepository(final String sdkVersion,
-      final Path sdkPath) {
-    return new SdkDataTypeRepository(sdkPath);
+      final Path sdkRootPath) throws InstantiationException {
+    return SdkRepositoryFactory.INSTANCE.getComponentImpl(sdkVersion,
+        SdkComponentType.DATA_TYPE_REPOSITORY, SdkDataTypeRepository.class, sdkVersion,
+        sdkRootPath);
+  }
+
+  /**
+   * @param sdkVersion the version of the SDK
+   * @param sdkRootPath the root SDK folder, which holds one folder per SDK version
+   * @return the code lists of that SDK, by identifier
+   */
+  public static SdkCodelistRepository getSdkCodelistRepository(final String sdkVersion,
+      final Path sdkRootPath) {
+    return new SdkCodelistRepository(sdkVersion, SdkResourceLoader.getResourceAsPath(sdkVersion,
+        SdkConstants.SdkResource.CODELISTS, sdkRootPath));
+  }
+
+  /**
+   * @param sdkVersion the version of the SDK
+   * @param sdkRootPath the root SDK folder, which holds one folder per SDK version
+   * @return the notice subtypes of that SDK, by identifier
+   * @throws InstantiationException if the notice types cannot be read for this SDK version
+   */
+  public static SdkNoticeTypeRepository getSdkNoticeTypeRepository(final String sdkVersion,
+      final Path sdkRootPath) throws InstantiationException {
+    return new SdkNoticeTypeRepository(sdkVersion, SdkResourceLoader.getResourceAsPath(sdkVersion,
+        SdkConstants.SdkResource.NOTICE_TYPES_JSON, sdkRootPath));
   }
 }
