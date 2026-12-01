@@ -19,15 +19,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Path;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.entity.SdkDataType;
 
 class SdkDataTypeRepositoryTest {
 
   /** SDK 1 publishes no data types: they come from the resource of this library. */
-  private static final String SDK_1 = "1.16";
+  private static final SdkVersion SDK_1 = new SdkVersion("1.16");
 
   /** SDK 2 publishes its data types in fields/fwd/data-types.json. */
-  private static final String SDK_2 = "2.0";
+  private static final SdkVersion SDK_2 = new SdkVersion("2.0");
 
   /**
    * The root SDK folder, which holds one folder per SDK version. Only the one of SDK 2 holds a
@@ -177,7 +178,7 @@ class SdkDataTypeRepositoryTest {
   @SuppressWarnings("removal")
   void testTheConstructorWithTheSdkFolderReadsTheDataTypesOfThatSdk()
       throws InstantiationException {
-    assertEquals(ofSdk1(), new SdkDataTypeRepository(SDK_ROOT.resolve(SDK_1)));
-    assertEquals(ofSdk2(), new SdkDataTypeRepository(SDK_ROOT.resolve(SDK_2)));
+    assertEquals(ofSdk1(), new SdkDataTypeRepository(SDK_ROOT.resolve(SDK_1.toString())));
+    assertEquals(ofSdk2(), new SdkDataTypeRepository(SDK_ROOT.resolve(SDK_2.toString())));
   }
 }

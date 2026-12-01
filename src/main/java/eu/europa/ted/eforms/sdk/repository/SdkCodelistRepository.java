@@ -28,6 +28,7 @@ import com.helger.genericode.v10.LongName;
 import com.helger.genericode.v10.Row;
 import com.helger.genericode.v10.SimpleCodeList;
 import com.helger.genericode.v10.Value;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.domain.codelist.CodelistForIndex;
 import eu.europa.ted.eforms.sdk.domain.codelist.CodelistsIndex;
 import eu.europa.ted.eforms.sdk.entity.SdkCodelist;
@@ -40,7 +41,7 @@ public class SdkCodelistRepository extends HashMap<String, SdkCodelist> {
   private static final Logger logger = LoggerFactory.getLogger(SdkCodelistRepository.class);
 
   private transient Path codelistsDir;
-  private String sdkVersion;
+  private SdkVersion sdkVersion;
 
   private final Map<String, Pair<Path, CodeListDocument>> codelistInfoByCodelistIds;
 
@@ -49,8 +50,20 @@ public class SdkCodelistRepository extends HashMap<String, SdkCodelist> {
     throw new UnsupportedOperationException();
   }
 
+  /**
+   * @deprecated Use {@link SdkRepositoryFactory#getSdkCodelistRepository(SdkVersion, Path)}.
+   */
+  @Deprecated(since = "2.0.0", forRemoval = true)
   public SdkCodelistRepository(final String sdkVersion, final Path codelistsDir) {
-    this.sdkVersion = Validate.notBlank(sdkVersion, "Undefined SDK version");
+    this(new SdkVersion(Validate.notBlank(sdkVersion, "Undefined SDK version")), codelistsDir);
+  }
+
+  /**
+   * @param sdkVersion the version of the SDK
+   * @param codelistsDir the codelists folder of that SDK version
+   */
+  public SdkCodelistRepository(final SdkVersion sdkVersion, final Path codelistsDir) {
+    this.sdkVersion = Validate.notNull(sdkVersion, "Undefined SDK version");
     this.codelistsDir = Validate.notNull(codelistsDir, "Undefined codelists directory");
 
     Validate.isTrue(Files.isDirectory(codelistsDir),

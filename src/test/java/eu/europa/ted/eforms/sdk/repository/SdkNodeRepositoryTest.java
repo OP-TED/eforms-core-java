@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Path;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.entity.SdkNode;
 import eu.europa.ted.eforms.sdk.entity.v1.SdkNodeV1;
 import eu.europa.ted.eforms.sdk.entity.v2.SdkNodeV2;
@@ -31,10 +32,10 @@ import eu.europa.ted.eforms.sdk.entity.v2.SdkNodeV2;
 class SdkNodeRepositoryTest {
 
   /** SDK 1 publishes its nodes in fields/fields.json. */
-  private static final String SDK_1 = "1.16";
+  private static final SdkVersion SDK_1 = new SdkVersion("1.16");
 
   /** SDK 2 publishes its nodes in fields/fwd/nodes.json. */
-  private static final String SDK_2 = "2.0";
+  private static final SdkVersion SDK_2 = new SdkVersion("2.0");
 
   /**
    * The root SDK folder, which holds one folder per SDK version. The two hold different nodes on purpose, so that a
@@ -142,7 +143,7 @@ class SdkNodeRepositoryTest {
   @Test
   @SuppressWarnings("removal")
   void testTheConstructorReadsTheXmlStructureOfTheFileItIsGiven() throws InstantiationException {
-    SdkNodeRepository nodes = new SdkNodeRepository(SDK_1,
+    SdkNodeRepository nodes = new SdkNodeRepository(SDK_1.toString(),
         SDK_ROOT.resolve(Path.of("1.16", "fields", "fields.json")));
 
     assertEquals(2, nodes.size());

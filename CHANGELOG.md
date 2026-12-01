@@ -4,8 +4,9 @@ These changes are on the `develop` branch and will be part of the next pre-relea
 
 ## What you need to change
 
-- **`SdkRepositoryFactory` takes the root SDK folder**: `getSdkNodeRepository`, `getSdkFieldRepository` and `getSdkDataTypeRepository` now take the SDK version and the root SDK folder, like `SdkResourceLoader`. If you passed the folder of one SDK version, pass the root SDK folder instead.
+- **`SdkRepositoryFactory` takes the SDK version and the root SDK folder**: `getSdkNodeRepository`, `getSdkFieldRepository` and `getSdkDataTypeRepository` now take an `SdkVersion` and the root SDK folder, like `SdkResourceLoader`. If you passed the version as text and the folder of one SDK version, pass `new SdkVersion(...)` and the root SDK folder instead.
 - `getSdkDataTypeRepository` now declares `InstantiationException`.
+- The methods and constructors that take the SDK version as text in `SdkComponentFactory`, `SdkEntityFactory` and the repositories are deprecated. Use the ones that take an `SdkVersion`.
 - The constructor `SdkDataTypeRepository(Path)` is deprecated. Use `SdkRepositoryFactory.getSdkDataTypeRepository` instead.
 
 ## Improvements

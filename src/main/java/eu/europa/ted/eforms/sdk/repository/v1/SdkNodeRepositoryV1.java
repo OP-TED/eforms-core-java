@@ -15,6 +15,7 @@ package eu.europa.ted.eforms.sdk.repository.v1;
 
 import java.nio.file.Path;
 import eu.europa.ted.eforms.sdk.SdkConstants;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
 import eu.europa.ted.eforms.sdk.component.SdkComponentType;
 import eu.europa.ted.eforms.sdk.repository.SdkNodeRepository;
@@ -31,11 +32,7 @@ public class SdkNodeRepositoryV1 extends SdkNodeRepository {
    * @param sdkVersion the version of the SDK
    * @param sdkRootPath the root SDK folder, which holds one folder per SDK version
    */
-  // The constructor of the base class is deprecated because applications should not choose the
-  // file to read. They use SdkRepositoryFactory, which creates this class, and this class passes
-  // the file of its own SDK version.
-  @SuppressWarnings("removal")
-  public SdkNodeRepositoryV1(final String sdkVersion, final Path sdkRootPath)
+  public SdkNodeRepositoryV1(final SdkVersion sdkVersion, final Path sdkRootPath)
       throws InstantiationException {
     super(sdkVersion, SdkResourceLoader.getResourceAsPath(sdkVersion,
         SdkConstants.SdkResource.FIELDS_JSON, sdkRootPath));

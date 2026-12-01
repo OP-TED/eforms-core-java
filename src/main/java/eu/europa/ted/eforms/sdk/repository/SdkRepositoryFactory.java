@@ -15,6 +15,7 @@ package eu.europa.ted.eforms.sdk.repository;
 
 import java.nio.file.Path;
 import eu.europa.ted.eforms.sdk.SdkConstants;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
 import eu.europa.ted.eforms.sdk.component.SdkComponentFactory;
 import eu.europa.ted.eforms.sdk.component.SdkComponentType;
@@ -38,10 +39,11 @@ public class SdkRepositoryFactory extends SdkComponentFactory {
    * @return the nodes of that SDK, by identifier
    * @throws InstantiationException if the nodes cannot be read for this SDK version
    */
-  public static SdkNodeRepository getSdkNodeRepository(final String sdkVersion,
+  public static SdkNodeRepository getSdkNodeRepository(final SdkVersion sdkVersion,
       final Path sdkRootPath) throws InstantiationException {
     return SdkRepositoryFactory.INSTANCE.getComponentImpl(sdkVersion,
-        SdkComponentType.NODE_REPOSITORY, SdkNodeRepository.class, sdkVersion, sdkRootPath);
+        SdkComponentType.NODE_REPOSITORY, SdkNodeRepository.class, sdkVersion,
+        sdkRootPath);
   }
 
   /**
@@ -52,12 +54,12 @@ public class SdkRepositoryFactory extends SdkComponentFactory {
    * @return the fields of that SDK, by identifier
    * @throws InstantiationException if the fields cannot be read for this SDK version
    */
-  public static SdkFieldRepository getSdkFieldRepository(final String sdkVersion,
+  public static SdkFieldRepository getSdkFieldRepository(final SdkVersion sdkVersion,
       final Path sdkRootPath, final SdkNodeRepository nodeRepository)
       throws InstantiationException {
     return SdkRepositoryFactory.INSTANCE.getComponentImpl(sdkVersion,
-        SdkComponentType.FIELD_REPOSITORY, SdkFieldRepository.class, sdkVersion, sdkRootPath,
-        nodeRepository);
+        SdkComponentType.FIELD_REPOSITORY, SdkFieldRepository.class, sdkVersion,
+        sdkRootPath, nodeRepository);
   }
 
   /**
@@ -66,7 +68,7 @@ public class SdkRepositoryFactory extends SdkComponentFactory {
    * @return the data types of that SDK, by identifier
    * @throws InstantiationException if the data types cannot be read for this SDK version
    */
-  public static SdkDataTypeRepository getSdkDataTypeRepository(final String sdkVersion,
+  public static SdkDataTypeRepository getSdkDataTypeRepository(final SdkVersion sdkVersion,
       final Path sdkRootPath) throws InstantiationException {
     return SdkRepositoryFactory.INSTANCE.getComponentImpl(sdkVersion,
         SdkComponentType.DATA_TYPE_REPOSITORY, SdkDataTypeRepository.class, sdkVersion,
@@ -78,10 +80,11 @@ public class SdkRepositoryFactory extends SdkComponentFactory {
    * @param sdkRootPath the root SDK folder, which holds one folder per SDK version
    * @return the code lists of that SDK, by identifier
    */
-  public static SdkCodelistRepository getSdkCodelistRepository(final String sdkVersion,
+  public static SdkCodelistRepository getSdkCodelistRepository(final SdkVersion sdkVersion,
       final Path sdkRootPath) {
-    return new SdkCodelistRepository(sdkVersion, SdkResourceLoader.getResourceAsPath(sdkVersion,
-        SdkConstants.SdkResource.CODELISTS, sdkRootPath));
+    return new SdkCodelistRepository(sdkVersion,
+        SdkResourceLoader.getResourceAsPath(sdkVersion, SdkConstants.SdkResource.CODELISTS,
+            sdkRootPath));
   }
 
   /**
@@ -90,9 +93,10 @@ public class SdkRepositoryFactory extends SdkComponentFactory {
    * @return the notice subtypes of that SDK, by identifier
    * @throws InstantiationException if the notice types cannot be read for this SDK version
    */
-  public static SdkNoticeTypeRepository getSdkNoticeTypeRepository(final String sdkVersion,
+  public static SdkNoticeTypeRepository getSdkNoticeTypeRepository(final SdkVersion sdkVersion,
       final Path sdkRootPath) throws InstantiationException {
-    return new SdkNoticeTypeRepository(sdkVersion, SdkResourceLoader.getResourceAsPath(sdkVersion,
-        SdkConstants.SdkResource.NOTICE_TYPES_JSON, sdkRootPath));
+    return new SdkNoticeTypeRepository(sdkVersion,
+        SdkResourceLoader.getResourceAsPath(sdkVersion, SdkConstants.SdkResource.NOTICE_TYPES_JSON,
+            sdkRootPath));
   }
 }

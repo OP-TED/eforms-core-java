@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import eu.europa.ted.eforms.sdk.SdkConstants;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.entity.SdkEntityFactory;
 import eu.europa.ted.eforms.sdk.entity.SdkNoticeSubtype;
 
@@ -14,8 +15,21 @@ import eu.europa.ted.eforms.sdk.entity.SdkNoticeSubtype;
 public class SdkNoticeTypeRepository extends MapFromJson<SdkNoticeSubtype> {
   private static final long serialVersionUID = 1L;
 
-  public SdkNoticeTypeRepository(String sdkVersion, Path jsonPath) throws InstantiationException {
+  /**
+   * @param sdkVersion the version of the SDK
+   * @param jsonPath the notice-types.json of that SDK version
+   */
+  public SdkNoticeTypeRepository(final SdkVersion sdkVersion, final Path jsonPath)
+      throws InstantiationException {
     super(sdkVersion, jsonPath);
+  }
+
+  /**
+   * @deprecated Use {@link SdkRepositoryFactory#getSdkNoticeTypeRepository(SdkVersion, Path)}.
+   */
+  @Deprecated(since = "2.0.0", forRemoval = true)
+  public SdkNoticeTypeRepository(String sdkVersion, Path jsonPath) throws InstantiationException {
+    this(new SdkVersion(sdkVersion), jsonPath);
   }
 
   @Override

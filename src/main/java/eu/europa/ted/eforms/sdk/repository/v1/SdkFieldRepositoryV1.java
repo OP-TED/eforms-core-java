@@ -15,6 +15,7 @@ package eu.europa.ted.eforms.sdk.repository.v1;
 
 import java.nio.file.Path;
 import eu.europa.ted.eforms.sdk.SdkConstants;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
 import eu.europa.ted.eforms.sdk.component.SdkComponentType;
 import eu.europa.ted.eforms.sdk.repository.SdkFieldRepository;
@@ -34,11 +35,7 @@ public class SdkFieldRepositoryV1 extends SdkFieldRepository {
    * @param nodeRepository the nodes of the same SDK, to link each field to its parent node; may be
    *        null to leave the parent nodes unlinked
    */
-  // The constructor of the base class is deprecated because applications should not choose the
-  // file to read. They use SdkRepositoryFactory, which creates this class, and this class passes
-  // the file of its own SDK version.
-  @SuppressWarnings("removal")
-  public SdkFieldRepositoryV1(final String sdkVersion, final Path sdkRootPath,
+  public SdkFieldRepositoryV1(final SdkVersion sdkVersion, final Path sdkRootPath,
       final SdkNodeRepository nodeRepository) throws InstantiationException {
     super(sdkVersion, SdkResourceLoader.getResourceAsPath(sdkVersion,
         SdkConstants.SdkResource.FIELDS_JSON, sdkRootPath), nodeRepository);

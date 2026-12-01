@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import org.junit.jupiter.api.function.Executable;
 import eu.europa.ted.eforms.sdk.entity.v1.SdkCodelistV1;
 import eu.europa.ted.eforms.sdk.entity.v1.SdkNoticeSubtypeV1;
@@ -31,9 +32,9 @@ import eu.europa.ted.eforms.sdk.entity.v2.SdkNoticeSubtypeV2;
  */
 class SdkRepositoryFactoryTest {
 
-  private static final String SDK_1 = "1.16";
+  private static final SdkVersion SDK_1 = new SdkVersion("1.16");
 
-  private static final String SDK_2 = "2.0";
+  private static final SdkVersion SDK_2 = new SdkVersion("2.0");
 
   /**
    * The root SDK folder, which holds one folder per SDK version. The two hold different code lists
@@ -83,15 +84,15 @@ class SdkRepositoryFactoryTest {
   @Test
   void testAMissingFileIsAnErrorThatNamesIt() {
     assertNamesTheMissingFile(Path.of("1.99", "fields", "fields.json"),
-        () -> SdkRepositoryFactory.getSdkNodeRepository("1.99", SDK_ROOT));
+        () -> SdkRepositoryFactory.getSdkNodeRepository(new SdkVersion("1.99"), SDK_ROOT));
     assertNamesTheMissingFile(Path.of("1.99", "fields", "fields.json"),
-        () -> SdkRepositoryFactory.getSdkFieldRepository("1.99", SDK_ROOT, null));
+        () -> SdkRepositoryFactory.getSdkFieldRepository(new SdkVersion("1.99"), SDK_ROOT, null));
     assertNamesTheMissingFile(Path.of("2.99", "fields", "fwd", "nodes.json"),
-        () -> SdkRepositoryFactory.getSdkNodeRepository("2.99", SDK_ROOT));
+        () -> SdkRepositoryFactory.getSdkNodeRepository(new SdkVersion("2.99"), SDK_ROOT));
     assertNamesTheMissingFile(Path.of("2.99", "fields", "fwd", "fields.json"),
-        () -> SdkRepositoryFactory.getSdkFieldRepository("2.99", SDK_ROOT, null));
+        () -> SdkRepositoryFactory.getSdkFieldRepository(new SdkVersion("2.99"), SDK_ROOT, null));
     assertNamesTheMissingFile(Path.of("2.99", "fields", "fwd", "data-types.json"),
-        () -> SdkRepositoryFactory.getSdkDataTypeRepository("2.99", SDK_ROOT));
+        () -> SdkRepositoryFactory.getSdkDataTypeRepository(new SdkVersion("2.99"), SDK_ROOT));
   }
 
   private static void assertNamesTheMissingFile(final Path missingFile, final Executable loading) {

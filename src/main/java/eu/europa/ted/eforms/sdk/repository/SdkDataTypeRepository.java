@@ -23,6 +23,7 @@ import java.util.Map;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.europa.ted.eforms.sdk.SdkConstants;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.entity.SdkDataType;
 
 /**
@@ -32,7 +33,7 @@ import eu.europa.ted.eforms.sdk.entity.SdkDataType;
  * SDK 2 publishes its data types in fields/fwd/data-types.json (TEDEFO-5231). SDK 1 publishes
  * none, so its data types come from the data-types.json resource of this library, which has the
  * same format. The repository of an SDK version, which knows where its data types come from, is
- * given by {@link SdkRepositoryFactory#getSdkDataTypeRepository(String, Path)}.
+ * given by {@link SdkRepositoryFactory#getSdkDataTypeRepository(SdkVersion, Path)}.
  * </p>
  */
 public class SdkDataTypeRepository extends HashMap<String, SdkDataType> {
@@ -45,7 +46,7 @@ public class SdkDataTypeRepository extends HashMap<String, SdkDataType> {
    * types, from the data-types.json resource of this library.
    *
    * @param sdkPath the folder of the SDK
-   * @deprecated Use {@link SdkRepositoryFactory#getSdkDataTypeRepository(String, Path)}, which
+   * @deprecated Use {@link SdkRepositoryFactory#getSdkDataTypeRepository(SdkVersion, Path)}, which
    *             finds the data types of an SDK version from the SDK version and the root SDK
    *             folder.
    */
@@ -68,7 +69,7 @@ public class SdkDataTypeRepository extends HashMap<String, SdkDataType> {
   /**
    * Creates the repository of the data types from the data-types.json resource of this library.
    *
-   * @deprecated Use {@link SdkRepositoryFactory#getSdkDataTypeRepository(String, Path)}, which
+   * @deprecated Use {@link SdkRepositoryFactory#getSdkDataTypeRepository(SdkVersion, Path)}, which
    *             reads the data types of an SDK from the folder of that SDK. This constructor always
    *             gives the list of data types built into this library, whatever the SDK: for SDK 2,
    *             which publishes its own list, the two can differ, for example in their masking
@@ -87,7 +88,7 @@ public class SdkDataTypeRepository extends HashMap<String, SdkDataType> {
    * Creates a repository with the default set of SDK data types and their privacy masks. This is a
    * temporary approach until data-types.json is available in the SDK.
    *
-   * @deprecated Use {@link SdkRepositoryFactory#getSdkDataTypeRepository(String, Path)}, which
+   * @deprecated Use {@link SdkRepositoryFactory#getSdkDataTypeRepository(SdkVersion, Path)}, which
    *             also gives the attributes that the fields of each data type carry.
    */
   @Deprecated

@@ -14,6 +14,7 @@
 package eu.europa.ted.eforms.sdk.repository.v1;
 
 import java.nio.file.Path;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
 import eu.europa.ted.eforms.sdk.component.SdkComponentType;
 import eu.europa.ted.eforms.sdk.repository.SdkDataTypeRepository;
@@ -35,7 +36,7 @@ public class SdkDataTypeRepositoryV1 extends SdkDataTypeRepository {
   // The constructor of the base class is deprecated because applications should not choose where
   // the data types come from. They use SdkRepositoryFactory, which creates this class.
   @SuppressWarnings("removal")
-  public SdkDataTypeRepositoryV1(final String sdkVersion, final Path sdkRootPath) {
+  public SdkDataTypeRepositoryV1(final SdkVersion sdkVersion, final Path sdkRootPath) {
     super();
   }
 }

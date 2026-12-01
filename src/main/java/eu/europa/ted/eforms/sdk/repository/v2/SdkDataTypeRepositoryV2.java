@@ -15,6 +15,7 @@ package eu.europa.ted.eforms.sdk.repository.v2;
 
 import java.nio.file.Path;
 import eu.europa.ted.eforms.sdk.SdkConstants;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
 import eu.europa.ted.eforms.sdk.component.SdkComponentType;
 import eu.europa.ted.eforms.sdk.repository.SdkDataTypeRepository;
@@ -31,7 +32,7 @@ public class SdkDataTypeRepositoryV2 extends SdkDataTypeRepository {
    * @param sdkVersion the version of the SDK
    * @param sdkRootPath the root SDK folder, which holds one folder per SDK version
    */
-  public SdkDataTypeRepositoryV2(final String sdkVersion, final Path sdkRootPath) {
+  public SdkDataTypeRepositoryV2(final SdkVersion sdkVersion, final Path sdkRootPath) {
     super(readSdkFile(SdkResourceLoader.getResourceAsPath(sdkVersion,
         SdkConstants.SdkResource.FIELDS_FWD_DATA_TYPES, sdkRootPath)));
   }

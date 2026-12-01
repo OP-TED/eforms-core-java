@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.entity.SdkField;
 import eu.europa.ted.eforms.sdk.entity.v1.SdkFieldV1;
 import eu.europa.ted.eforms.sdk.entity.v2.SdkFieldV2;
@@ -32,10 +33,10 @@ import eu.europa.ted.eforms.sdk.entity.v2.SdkFieldV2;
 class SdkFieldRepositoryTest {
 
   /** SDK 1 publishes its fields in fields/fields.json. */
-  private static final String SDK_1 = "1.16";
+  private static final SdkVersion SDK_1 = new SdkVersion("1.16");
 
   /** SDK 2 publishes its fields in fields/fwd/fields.json. */
-  private static final String SDK_2 = "2.0";
+  private static final SdkVersion SDK_2 = new SdkVersion("2.0");
 
   /**
    * The root SDK folder, which holds one folder per SDK version. The two hold different fields on purpose, so that a
@@ -286,7 +287,7 @@ class SdkFieldRepositoryTest {
   @Test
   @SuppressWarnings("removal")
   void testTheConstructorReadsTheFileItIsGiven() throws InstantiationException {
-    SdkFieldRepository fields = new SdkFieldRepository(SDK_1,
+    SdkFieldRepository fields = new SdkFieldRepository(SDK_1.toString(),
         SDK_ROOT.resolve(Path.of("1.16", "fields", "fields.json")));
 
     assertEquals(4, fields.size());
@@ -301,9 +302,9 @@ class SdkFieldRepositoryTest {
   @Test
   @SuppressWarnings("removal")
   void testSdk2FieldsJsonIsReadWithItsPrivacyBlocks() throws InstantiationException {
-    final Path fieldsJson = SDK_ROOT.resolve(Path.of(SDK_2, "fields", "fields.json"));
-    final SdkFieldRepository fields = new SdkFieldRepository(SDK_2, fieldsJson,
-        new SdkNodeRepository(SDK_2, fieldsJson));
+    final Path fieldsJson = SDK_ROOT.resolve(Path.of(SDK_2.toString(), "fields", "fields.json"));
+    final SdkFieldRepository fields = new SdkFieldRepository(SDK_2.toString(), fieldsJson,
+        new SdkNodeRepository(SDK_2.toString(), fieldsJson));
 
     assertTrue(fields.get("BT-Plain") instanceof SdkFieldV2);
     assertTrue(fields.get("BT-Plain").isRepeatable());
