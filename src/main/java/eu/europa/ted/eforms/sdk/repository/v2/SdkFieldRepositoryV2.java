@@ -26,7 +26,6 @@ import eu.europa.ted.eforms.sdk.component.SdkComponentType;
 import eu.europa.ted.eforms.sdk.entity.SdkField;
 import eu.europa.ted.eforms.sdk.repository.SdkFieldRepository;
 import eu.europa.ted.eforms.sdk.repository.SdkNodeRepository;
-import eu.europa.ted.eforms.sdk.resource.SdkResourceLoader;
 
 /**
  * The fields of an SDK 2, read from its fields/fwd/fields.json (TEDEFO-5229), with the map of
@@ -53,14 +52,15 @@ public class SdkFieldRepositoryV2 extends SdkFieldRepository {
 
   /**
    * @param sdkVersion the version of the SDK
-   * @param sdkRootPath the root SDK folder, which holds one folder per SDK version
+   * @param sdkFolder the folder of the SDK, which holds its fields, codelists and notice-types
+   *        folders
    * @param nodeRepository the nodes of the same SDK, to link each field to its parent node; may be
    *        null to leave the parent nodes unlinked
    */
-  public SdkFieldRepositoryV2(final SdkVersion sdkVersion, final Path sdkRootPath,
+  public SdkFieldRepositoryV2(final SdkVersion sdkVersion, final Path sdkFolder,
       final SdkNodeRepository nodeRepository) throws InstantiationException {
-    super(sdkVersion, SdkResourceLoader.getResourceAsPath(sdkVersion,
-        SdkConstants.SdkResource.FIELDS_FWD_FIELDS_JSON, sdkRootPath), nodeRepository);
+    super(sdkVersion, sdkFolder.resolve(SdkConstants.SdkResource.FIELDS_FWD_FIELDS_JSON.getPath()),
+        nodeRepository);
   }
 
   @Override

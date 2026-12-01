@@ -6,11 +6,15 @@ These changes are on the `develop` branch and will be part of the next pre-relea
 
 - **`SdkRepositoryFactory` takes the SDK version and the root SDK folder**: `getSdkNodeRepository`, `getSdkFieldRepository` and `getSdkDataTypeRepository` now take an `SdkVersion` and the root SDK folder, like `SdkResourceLoader`. If you passed the version as text and the folder of one SDK version, pass `new SdkVersion(...)` and the root SDK folder instead.
 - `getSdkDataTypeRepository` now declares `InstantiationException`.
-- The methods and constructors that take the SDK version as text in `SdkComponentFactory`, `SdkEntityFactory` and the repositories are deprecated. Use the ones that take an `SdkVersion`.
-- The constructor `SdkDataTypeRepository(Path)` is deprecated. Use `SdkRepositoryFactory.getSdkDataTypeRepository` instead.
+- The methods that take the SDK version as text in `SdkComponentFactory` and `SdkEntityFactory` are deprecated. Use the ones that take an `SdkVersion`.
+- The public constructors of `SdkNodeRepository`, `SdkFieldRepository`, `SdkDataTypeRepository`, `SdkCodelistRepository` and `SdkNoticeTypeRepository`, and `SdkDataTypeRepository.createDefault()`, are removed. `SdkRepositoryFactory` is the only way to obtain these repositories, and it reads SDK 2 only from `fields/fwd`.
+- `XPathProcessor.join(String, String)`, deprecated since 1.9.0, is removed. Use `join(String, String, Simplification)` and say which simplification you want; `Simplification.PRESERVE_PREDICATES` gives the same result.
+- `XPathStep.isSimilarTo(XPathStep)`, deprecated since 1.3.0, is removed. Use `isSameAsOrNarrowerThan(XPathStep)`, which gives the same result.
 
 ## Improvements
 
+- `SdkRepositoryFactory` also gives the repositories of an SDK from the folder of that SDK, wherever it is and whatever its name: `getSdkNodeRepositoryFromFolder`, `getSdkFieldRepositoryFromFolder`, `getSdkDataTypeRepositoryFromFolder`, `getSdkCodelistRepositoryFromFolder` and `getSdkNoticeTypeRepositoryFromFolder`.
+- `SdkResourceLoader.getSdkFolder` gives the folder of an SDK version under the root SDK folder.
 - `SdkRepositoryFactory` also gives the code lists and the notice types of an SDK (`getSdkCodelistRepository`, `getSdkNoticeTypeRepository`).
 - When an SDK cannot be loaded, for example because a file is missing, the error now names the reason.
 

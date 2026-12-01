@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.core.JsonFactory;
@@ -24,10 +25,10 @@ class SdkDownloaderTest extends MavenTestSetup {
 
     try (JsonParser jsonParser = new JsonFactory().createParser(fieldsJsonPath.toFile())) {
       while (jsonParser.nextToken() != JsonToken.END_OBJECT) {
-        if ("sdkVersion".equals(jsonParser.getCurrentName())) {
+        if ("sdkVersion".equals(jsonParser.currentName())) {
           jsonParser.nextToken();
           sdkVersionOnFieldsJson =
-              StringUtils.removeStart(jsonParser.getValueAsString(), "eforms-sdk-");
+              Strings.CS.removeStart(jsonParser.getValueAsString(), "eforms-sdk-");
           break;
         }
       }

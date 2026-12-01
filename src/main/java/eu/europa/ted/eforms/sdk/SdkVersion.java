@@ -25,7 +25,7 @@ public class SdkVersion implements Comparable<SdkVersion> {
     this.version = new Semver(normalized, SemverType.LOOSE);
 
     // Check that we did get a MINOR part
-    Validate.notNull(this.version.getMinor());
+    Objects.requireNonNull(this.version.getMinor(), "The validated object is null");
   }
 
   public String getMajor() {

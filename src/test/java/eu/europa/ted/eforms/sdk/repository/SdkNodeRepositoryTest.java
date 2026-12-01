@@ -136,17 +136,4 @@ class SdkNodeRepositoryTest {
     assertTrue(ofSdk1 instanceof SdkNodeV1, "SDK 1 gives " + ofSdk1.getClass());
     assertTrue(ofSdk2 instanceof SdkNodeV2, "SDK 2 gives " + ofSdk2.getClass());
   }
-
-  /**
-   * The constructor that takes a fields.json reads the xmlStructure array of the file it is given.
-   */
-  @Test
-  @SuppressWarnings("removal")
-  void testTheConstructorReadsTheXmlStructureOfTheFileItIsGiven() throws InstantiationException {
-    SdkNodeRepository nodes = new SdkNodeRepository(SDK_1.toString(),
-        SDK_ROOT.resolve(Path.of("1.16", "fields", "fields.json")));
-
-    assertEquals(2, nodes.size());
-    assertEquals("ND-Root", nodes.get("ND-Lot").getParent().getId());
-  }
 }

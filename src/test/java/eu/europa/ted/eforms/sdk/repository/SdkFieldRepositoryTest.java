@@ -282,41 +282,4 @@ class SdkFieldRepositoryTest {
     assertTrue(ofSdk1 instanceof SdkFieldV1, "SDK 1 gives " + ofSdk1.getClass());
     assertTrue(ofSdk2 instanceof SdkFieldV2, "SDK 2 gives " + ofSdk2.getClass());
   }
-
-  /** The constructor that takes a fields.json reads the file it is given. */
-  @Test
-  @SuppressWarnings("removal")
-  void testTheConstructorReadsTheFileItIsGiven() throws InstantiationException {
-    SdkFieldRepository fields = new SdkFieldRepository(SDK_1.toString(),
-        SDK_ROOT.resolve(Path.of("1.16", "fields", "fields.json")));
-
-    assertEquals(4, fields.size());
-    assertEquals("con-esti", fields.get("BT-Withheld").getPrivacyCode());
-  }
-
-  /**
-   * The EFX Toolkit still reads the fields of SDK 2 from fields/fields.json, with the constructor
-   * that takes the file. There an SDK 2 field takes repeatable from the object, its code list from
-   * codeList, and its privacy code and disclosure fields from its privacy block.
-   */
-  @Test
-  @SuppressWarnings("removal")
-  void testSdk2FieldsJsonIsReadWithItsPrivacyBlocks() throws InstantiationException {
-    final Path fieldsJson = SDK_ROOT.resolve(Path.of(SDK_2.toString(), "fields", "fields.json"));
-    final SdkFieldRepository fields = new SdkFieldRepository(SDK_2.toString(), fieldsJson,
-        new SdkNodeRepository(SDK_2.toString(), fieldsJson));
-
-    assertTrue(fields.get("BT-Plain") instanceof SdkFieldV2);
-    assertTrue(fields.get("BT-Plain").isRepeatable());
-    assertFalse(fields.get("BT-Withheld").isRepeatable());
-    assertEquals("non-publication-justification", fields.get("BT-197-notice").getCodelistId());
-    assertEquals("con-esti", fields.get("BT-Withheld").getPrivacyCode());
-    final SdkField.PrivacySettings privacy = fields.get("BT-Withheld").getPrivacySettings();
-    assertEquals("BT-195-notice", privacy.getPrivacyCodeField().getId());
-    assertEquals("BT-197-notice", privacy.getJustificationCodeField().getId());
-    assertEquals("BT-196-notice", privacy.getJustificationDescriptionField().getId());
-    assertEquals("BT-198-notice", privacy.getPublicationDateField().getId());
-    assertEquals("measure", fields.get("BT-Measure").getType(),
-        "SDK 2 separates duration from measure, whichever file it is read from");
-  }
 }

@@ -29,14 +29,12 @@ public class SdkDataTypeRepositoryV1 extends SdkDataTypeRepository {
 
   /**
    * @param sdkVersion the version of the SDK
-   * @param sdkRootPath the root SDK folder, which holds one folder per SDK version
+   * @param sdkFolder the folder of the SDK, which holds its fields, codelists and notice-types
+   *        folders
    */
   // Both parameters are unused: SDK 1 has no file of data types. They are declared because
   // SdkRepositoryFactory creates the data types of every SDK version with the same arguments.
-  // The constructor of the base class is deprecated because applications should not choose where
-  // the data types come from. They use SdkRepositoryFactory, which creates this class.
-  @SuppressWarnings("removal")
-  public SdkDataTypeRepositoryV1(final SdkVersion sdkVersion, final Path sdkRootPath) {
-    super();
+  public SdkDataTypeRepositoryV1(final SdkVersion sdkVersion, final Path sdkFolder) {
+    super(readResource());
   }
 }

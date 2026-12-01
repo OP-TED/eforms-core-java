@@ -14,11 +14,16 @@
 package eu.europa.ted.eforms.sdk.repository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import eu.europa.ted.eforms.sdk.SdkVersion;
 import org.junit.jupiter.api.function.Executable;
 import eu.europa.ted.eforms.sdk.entity.v1.SdkCodelistV1;
@@ -27,8 +32,8 @@ import eu.europa.ted.eforms.sdk.entity.v2.SdkCodelistV2;
 import eu.europa.ted.eforms.sdk.entity.v2.SdkNoticeSubtypeV2;
 
 /**
- * Verifies that the code lists and the notice types of each SDK version are read from the folder of
- * that version under the root SDK folder.
+ * Verifies that the repositories of each SDK version are read from the folder of that version, found
+ * under the root SDK folder or given directly.
  */
 class SdkRepositoryFactoryTest {
 
@@ -71,36 +76,94 @@ class SdkRepositoryFactoryTest {
   /** The data types of SDK 1, which publishes none, come from the resource of this library. */
   @Test
   void testTheDataTypesOfSdk1ComeFromTheResource() throws InstantiationException {
-    @SuppressWarnings("removal")
-    final SdkDataTypeRepository resource = new SdkDataTypeRepository();
+    final SdkDataTypeRepository resource =
+        new SdkDataTypeRepository(SdkDataTypeRepository.readResource());
 
     assertEquals(resource, SdkRepositoryFactory.getSdkDataTypeRepository(SDK_1, SDK_ROOT));
   }
 
+  /** A root without the folder of the requested SDK version is an error that names the folder. */
+  @Test
+  void testAMissingSdkVersionIsAnErrorThatNamesItsFolder() {
+    assertNamesTheMissingFolder(SDK_ROOT.resolve("1.99"),
+        () -> SdkRepositoryFactory.getSdkNodeRepository(new SdkVersion("1.99"), SDK_ROOT));
+    assertNamesTheMissingFolder(SDK_ROOT.resolve("2.99"),
+        () -> SdkRepositoryFactory.getSdkFieldRepository(new SdkVersion("2.99"), SDK_ROOT, null));
+    assertNamesTheMissingFolder(SDK_ROOT.resolve("2.99"),
+        () -> SdkRepositoryFactory.getSdkDataTypeRepository(new SdkVersion("2.99"), SDK_ROOT));
+    assertNamesTheMissingFolder(SDK_ROOT.resolve("2.99"),
+        () -> SdkRepositoryFactory.getSdkCodelistRepository(new SdkVersion("2.99"), SDK_ROOT));
+    assertNamesTheMissingFolder(SDK_ROOT.resolve("2.99"),
+        () -> SdkRepositoryFactory.getSdkNoticeTypeRepository(new SdkVersion("2.99"), SDK_ROOT));
+  }
+
   /**
-   * A repository that cannot be read is an error that names the missing file, and keeps the reason
-   * as its cause.
+   * A repository whose file is missing from the folder of the SDK is an error that names the file,
+   * and keeps the reason as its cause. SDK 2 is read only from fields/fwd.
    */
   @Test
-  void testAMissingFileIsAnErrorThatNamesIt() {
-    assertNamesTheMissingFile(Path.of("1.99", "fields", "fields.json"),
-        () -> SdkRepositoryFactory.getSdkNodeRepository(new SdkVersion("1.99"), SDK_ROOT));
-    assertNamesTheMissingFile(Path.of("1.99", "fields", "fields.json"),
-        () -> SdkRepositoryFactory.getSdkFieldRepository(new SdkVersion("1.99"), SDK_ROOT, null));
-    assertNamesTheMissingFile(Path.of("2.99", "fields", "fwd", "nodes.json"),
-        () -> SdkRepositoryFactory.getSdkNodeRepository(new SdkVersion("2.99"), SDK_ROOT));
-    assertNamesTheMissingFile(Path.of("2.99", "fields", "fwd", "fields.json"),
-        () -> SdkRepositoryFactory.getSdkFieldRepository(new SdkVersion("2.99"), SDK_ROOT, null));
-    assertNamesTheMissingFile(Path.of("2.99", "fields", "fwd", "data-types.json"),
-        () -> SdkRepositoryFactory.getSdkDataTypeRepository(new SdkVersion("2.99"), SDK_ROOT));
+  void testAMissingFileIsAnErrorThatNamesIt(@TempDir final Path emptySdkFolder) {
+    assertNamesTheMissingFile(emptySdkFolder.resolve(Path.of("fields", "fields.json")),
+        () -> SdkRepositoryFactory.getSdkNodeRepositoryFromFolder(SDK_1, emptySdkFolder));
+    assertNamesTheMissingFile(emptySdkFolder.resolve(Path.of("fields", "fields.json")),
+        () -> SdkRepositoryFactory.getSdkFieldRepositoryFromFolder(SDK_1, emptySdkFolder, null));
+    assertNamesTheMissingFile(emptySdkFolder.resolve(Path.of("fields", "fwd", "nodes.json")),
+        () -> SdkRepositoryFactory.getSdkNodeRepositoryFromFolder(SDK_2, emptySdkFolder));
+    assertNamesTheMissingFile(emptySdkFolder.resolve(Path.of("fields", "fwd", "fields.json")),
+        () -> SdkRepositoryFactory.getSdkFieldRepositoryFromFolder(SDK_2, emptySdkFolder, null));
+    assertNamesTheMissingFile(emptySdkFolder.resolve(Path.of("fields", "fwd", "data-types.json")),
+        () -> SdkRepositoryFactory.getSdkDataTypeRepositoryFromFolder(SDK_2, emptySdkFolder));
+  }
+
+  /**
+   * The folder of an SDK can be anywhere and have any name: the repositories read from it are the
+   * same as those read from the root SDK folder.
+   */
+  @Test
+  void testTheRepositoriesAreReadFromAFolderOfAnyName(@TempDir final Path anywhere)
+      throws IOException, InstantiationException {
+    for (final SdkVersion sdkVersion : new SdkVersion[] {SDK_1, SDK_2}) {
+      final Path sdkFolder = anywhere.resolve("any-name-" + sdkVersion.getMajor());
+      copyFolder(SDK_ROOT.resolve(sdkVersion.toString()), sdkFolder);
+
+      final SdkNodeRepository nodes =
+          SdkRepositoryFactory.getSdkNodeRepositoryFromFolder(sdkVersion, sdkFolder);
+      assertEquals(SdkRepositoryFactory.getSdkNodeRepository(sdkVersion, SDK_ROOT).keySet(),
+          nodes.keySet());
+      assertEquals(
+          SdkRepositoryFactory.getSdkFieldRepository(sdkVersion, SDK_ROOT, null).keySet(),
+          SdkRepositoryFactory.getSdkFieldRepositoryFromFolder(sdkVersion, sdkFolder, nodes)
+              .keySet());
+      assertEquals(SdkRepositoryFactory.getSdkDataTypeRepository(sdkVersion, SDK_ROOT),
+          SdkRepositoryFactory.getSdkDataTypeRepositoryFromFolder(sdkVersion, sdkFolder));
+      assertEquals(
+          SdkRepositoryFactory.getSdkNoticeTypeRepository(sdkVersion, SDK_ROOT).keySet(),
+          SdkRepositoryFactory.getSdkNoticeTypeRepositoryFromFolder(sdkVersion, sdkFolder)
+              .keySet());
+      assertNotNull(SdkRepositoryFactory.getSdkCodelistRepositoryFromFolder(sdkVersion, sdkFolder)
+          .get(SDK_1.equals(sdkVersion) ? "accessibility" : "criterion"));
+    }
+  }
+
+  private static void assertNamesTheMissingFolder(final Path missingFolder,
+      final Executable loading) {
+    final IllegalArgumentException e = assertThrows(IllegalArgumentException.class, loading);
+
+    assertTrue(e.getMessage().contains(missingFolder.toAbsolutePath().toString()), e.getMessage());
   }
 
   private static void assertNamesTheMissingFile(final Path missingFile, final Executable loading) {
     final InstantiationException e = assertThrows(InstantiationException.class, loading);
-    final String missingPath = SDK_ROOT.resolve(missingFile).toAbsolutePath().toString();
 
-    assertTrue(e.getMessage().contains(missingPath), e.getMessage());
-    assertTrue(e.getCause() instanceof IllegalArgumentException, String.valueOf(e.getCause()));
-    assertTrue(e.getCause().getMessage().contains(missingPath), e.getCause().getMessage());
+    assertTrue(e.getMessage().contains(missingFile.toString()), e.getMessage());
+    assertNotNull(e.getCause());
+  }
+
+  private static void copyFolder(final Path from, final Path to) throws IOException {
+    try (Stream<Path> paths = Files.walk(from)) {
+      for (final Path path : (Iterable<Path>) paths::iterator) {
+        Files.copy(path, to.resolve(from.relativize(path).toString()));
+      }
+    }
   }
 }

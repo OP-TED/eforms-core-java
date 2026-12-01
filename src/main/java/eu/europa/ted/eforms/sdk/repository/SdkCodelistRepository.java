@@ -51,18 +51,10 @@ public class SdkCodelistRepository extends HashMap<String, SdkCodelist> {
   }
 
   /**
-   * @deprecated Use {@link SdkRepositoryFactory#getSdkCodelistRepository(SdkVersion, Path)}.
-   */
-  @Deprecated(since = "2.0.0", forRemoval = true)
-  public SdkCodelistRepository(final String sdkVersion, final Path codelistsDir) {
-    this(new SdkVersion(Validate.notBlank(sdkVersion, "Undefined SDK version")), codelistsDir);
-  }
-
-  /**
    * @param sdkVersion the version of the SDK
    * @param codelistsDir the codelists folder of that SDK version
    */
-  public SdkCodelistRepository(final SdkVersion sdkVersion, final Path codelistsDir) {
+  SdkCodelistRepository(final SdkVersion sdkVersion, final Path codelistsDir) {
     this.sdkVersion = Validate.notNull(sdkVersion, "Undefined SDK version");
     this.codelistsDir = Validate.notNull(codelistsDir, "Undefined codelists directory");
 

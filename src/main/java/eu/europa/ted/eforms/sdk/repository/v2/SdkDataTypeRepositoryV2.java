@@ -19,7 +19,6 @@ import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
 import eu.europa.ted.eforms.sdk.component.SdkComponentType;
 import eu.europa.ted.eforms.sdk.repository.SdkDataTypeRepository;
-import eu.europa.ted.eforms.sdk.resource.SdkResourceLoader;
 
 /**
  * The data types of an SDK 2, read from its fields/fwd/data-types.json.
@@ -30,10 +29,10 @@ public class SdkDataTypeRepositoryV2 extends SdkDataTypeRepository {
 
   /**
    * @param sdkVersion the version of the SDK
-   * @param sdkRootPath the root SDK folder, which holds one folder per SDK version
+   * @param sdkFolder the folder of the SDK, which holds its fields, codelists and notice-types
+   *        folders
    */
-  public SdkDataTypeRepositoryV2(final SdkVersion sdkVersion, final Path sdkRootPath) {
-    super(readSdkFile(SdkResourceLoader.getResourceAsPath(sdkVersion,
-        SdkConstants.SdkResource.FIELDS_FWD_DATA_TYPES, sdkRootPath)));
+  public SdkDataTypeRepositoryV2(final SdkVersion sdkVersion, final Path sdkFolder) {
+    super(readSdkFile(sdkFolder.resolve(SdkConstants.SdkResource.FIELDS_FWD_DATA_TYPES.getPath())));
   }
 }

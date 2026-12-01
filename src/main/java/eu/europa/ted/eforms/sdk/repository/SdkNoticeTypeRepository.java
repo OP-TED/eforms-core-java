@@ -19,17 +19,9 @@ public class SdkNoticeTypeRepository extends MapFromJson<SdkNoticeSubtype> {
    * @param sdkVersion the version of the SDK
    * @param jsonPath the notice-types.json of that SDK version
    */
-  public SdkNoticeTypeRepository(final SdkVersion sdkVersion, final Path jsonPath)
+  SdkNoticeTypeRepository(final SdkVersion sdkVersion, final Path jsonPath)
       throws InstantiationException {
     super(sdkVersion, jsonPath);
-  }
-
-  /**
-   * @deprecated Use {@link SdkRepositoryFactory#getSdkNoticeTypeRepository(SdkVersion, Path)}.
-   */
-  @Deprecated(since = "2.0.0", forRemoval = true)
-  public SdkNoticeTypeRepository(String sdkVersion, Path jsonPath) throws InstantiationException {
-    this(new SdkVersion(sdkVersion), jsonPath);
   }
 
   @Override

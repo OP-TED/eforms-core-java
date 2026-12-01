@@ -19,7 +19,6 @@ import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
 import eu.europa.ted.eforms.sdk.component.SdkComponentType;
 import eu.europa.ted.eforms.sdk.repository.SdkNodeRepository;
-import eu.europa.ted.eforms.sdk.resource.SdkResourceLoader;
 
 /**
  * The nodes of an SDK 1, read from the xmlStructure array of its fields/fields.json.
@@ -30,11 +29,11 @@ public class SdkNodeRepositoryV1 extends SdkNodeRepository {
 
   /**
    * @param sdkVersion the version of the SDK
-   * @param sdkRootPath the root SDK folder, which holds one folder per SDK version
+   * @param sdkFolder the folder of the SDK, which holds its fields, codelists and notice-types
+   *        folders
    */
-  public SdkNodeRepositoryV1(final SdkVersion sdkVersion, final Path sdkRootPath)
+  public SdkNodeRepositoryV1(final SdkVersion sdkVersion, final Path sdkFolder)
       throws InstantiationException {
-    super(sdkVersion, SdkResourceLoader.getResourceAsPath(sdkVersion,
-        SdkConstants.SdkResource.FIELDS_JSON, sdkRootPath));
+    super(sdkVersion, sdkFolder.resolve(SdkConstants.SdkResource.FIELDS_JSON.getPath()));
   }
 }

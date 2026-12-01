@@ -144,41 +144,4 @@ class SdkDataTypeRepositoryTest {
     assertNull(date.getAttributeType());
     assertNull(date.getListName());
   }
-
-
-  @Test
-  @SuppressWarnings("deprecation")
-  void testCreateDefault_HasTheOriginalTypesWithTheirMasksOnly() throws InstantiationException {
-    final SdkDataTypeRepository defaults = SdkDataTypeRepository.createDefault();
-    final SdkDataTypeRepository dataTypes = ofSdk1();
-
-    assertEquals(Set.of("text", "text-multilingual", "code", "internal-code", "id", "id-ref", "phone",
-        "email", "url", "date", "zoned-date", "time", "zoned-time", "indicator", "integer", "number",
-        "amount", "measure", "duration"), defaults.keySet());
-    for (final SdkDataType dataType : defaults.values()) {
-      assertEquals(dataTypes.get(dataType.getId()).getPrivacyMask(), dataType.getPrivacyMask());
-      assertNull(dataType.getAttributeName());
-      assertNull(dataType.getAttributeType());
-      assertNull(dataType.getListName());
-    }
-  }
-
-  /** The constructor without arguments reads the resource of this library. */
-  @Test
-  @SuppressWarnings("removal")
-  void testTheConstructorWithoutArgumentsReadsTheResource() {
-    assertEquals(23, new SdkDataTypeRepository().size());
-  }
-
-  /**
-   * The constructor that takes the folder of an SDK reads the data types of that SDK, or the
-   * resource of this library when the SDK publishes none, as released in 2.0.0-alpha.1.
-   */
-  @Test
-  @SuppressWarnings("removal")
-  void testTheConstructorWithTheSdkFolderReadsTheDataTypesOfThatSdk()
-      throws InstantiationException {
-    assertEquals(ofSdk1(), new SdkDataTypeRepository(SDK_ROOT.resolve(SDK_1.toString())));
-    assertEquals(ofSdk2(), new SdkDataTypeRepository(SDK_ROOT.resolve(SDK_2.toString())));
-  }
 }
