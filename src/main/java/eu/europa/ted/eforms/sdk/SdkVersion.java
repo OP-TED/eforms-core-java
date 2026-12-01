@@ -1,5 +1,8 @@
 package eu.europa.ted.eforms.sdk;
 
+import java.io.InvalidObjectException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -10,9 +13,14 @@ import org.apache.commons.lang3.Validate;
 import com.vdurmont.semver4j.Semver;
 import com.vdurmont.semver4j.Semver.SemverType;
 
-public class SdkVersion implements Comparable<SdkVersion> {
+public class SdkVersion implements Comparable<SdkVersion>, Serializable {
+  private static final long serialVersionUID = 1L;
 
-  private final Semver version;
+  /**
+   * Not serialised: {@link Semver} is not serialisable. A serialised SdkVersion is its text, see
+   * {@link #writeReplace()}.
+   */
+  private final transient Semver version;
 
   private static final String SDK_PREFIX = "eforms-sdk-";
 
@@ -118,5 +126,33 @@ public class SdkVersion implements Comparable<SdkVersion> {
       return false;
     SdkVersion other = (SdkVersion) obj;
     return Objects.equals(this.version, other.version);
+  }
+
+  /**
+   * Serialises this version as its text, from which it is built again when it is read.
+   */
+  private Object writeReplace() {
+    return new SerializedForm(this.version.getOriginalValue());
+  }
+
+  private void readObject(final ObjectInputStream stream) throws InvalidObjectException {
+    throw new InvalidObjectException("An SdkVersion is read from its serialised form");
+  }
+
+  /**
+   * The serialised form of an {@link SdkVersion}: the text of the version.
+   */
+  private static final class SerializedForm implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    private final String version;
+
+    private SerializedForm(final String version) {
+      this.version = version;
+    }
+
+    private Object readResolve() {
+      return new SdkVersion(this.version);
+    }
   }
 }
