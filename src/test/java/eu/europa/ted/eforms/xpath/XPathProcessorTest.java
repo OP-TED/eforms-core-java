@@ -249,16 +249,21 @@ class XPathProcessorTest {
   void testJoin_MustNotCancelStepsThatCarryPredicates() {
     // A step going somewhere and a step coming back cancel out, but a predicate on either of them
     // is a condition on the result, so the two have to stand as they were written.
-    assertEquals("a/..[x]/b", XPathProcessor.join("a", "..[x]/b"));
-    assertEquals("a[x]/../b", XPathProcessor.join("a[x]", "../b"));
-    assertEquals("a[x]/..[y]/b", XPathProcessor.join("a[x]", "..[y]/b"));
-    assertEquals("a/b[x]/../c", XPathProcessor.join("a/b[x]", "../c"));
+    assertEquals("a/..[x]/b", XPathProcessor.join("a", "..[x]/b",
+        Simplification.PRESERVE_PREDICATES));
+    assertEquals("a[x]/../b", XPathProcessor.join("a[x]", "../b",
+        Simplification.PRESERVE_PREDICATES));
+    assertEquals("a[x]/..[y]/b", XPathProcessor.join("a[x]", "..[y]/b",
+        Simplification.PRESERVE_PREDICATES));
+    assertEquals("a/b[x]/../c", XPathProcessor.join("a/b[x]", "../c",
+        Simplification.PRESERVE_PREDICATES));
 
     // Where the cancelling pair carries no predicate, it still cancels, whatever the steps around
     // it are carrying.
-    assertEquals("a[x]/c", XPathProcessor.join("a[x]/b", "../c"));
-    assertEquals("b", XPathProcessor.join("a", "../b"));
-    assertEquals("c", XPathProcessor.join("a/b", "../../c"));
+    assertEquals("a[x]/c", XPathProcessor.join("a[x]/b", "../c",
+        Simplification.PRESERVE_PREDICATES));
+    assertEquals("b", XPathProcessor.join("a", "../b", Simplification.PRESERVE_PREDICATES));
+    assertEquals("c", XPathProcessor.join("a/b", "../../c", Simplification.PRESERVE_PREDICATES));
   }
 
   @Test
@@ -293,33 +298,28 @@ class XPathProcessorTest {
   }
 
   @Test
-  void testJoin_MustDefaultToPreservingPredicates() {
-    // The two-argument form keeps the behaviour it has always had.
-    for (final String[] p : new String[][] {{"a/b", "../c"}, {"a/b[x]", "../c"},
-        {"a", "..[x]/b"}, {"a/b", "../../c"}, {"a[x]/b", "../c"}, {"/a/b", "../c"}}) {
-      assertEquals(XPathProcessor.join(p[0], p[1], Simplification.PRESERVE_PREDICATES),
-          XPathProcessor.join(p[0], p[1]),
-          "join(" + p[0] + ", " + p[1] + ") must match PRESERVE_PREDICATES");
-    }
-  }
-
-  @Test
   void testJoin_MustNotCancelAStepThatOnlyMovesAbout() {
     // A step that only moves about went nowhere to come back from, so a parent step cannot cancel
     // it. Both spellings of each have to be read the same way.
-    assertEquals("a/self::node()/../c", XPathProcessor.join("a/self::node()", "../c"));
-    assertEquals("a/parent::node()/../c", XPathProcessor.join("a/parent::node()", "../c"));
-    assertEquals("a/./../c", XPathProcessor.join("a/.", "../c"));
-    assertEquals("a/../../c", XPathProcessor.join("a/..", "../c"));
+    assertEquals("a/self::node()/../c", XPathProcessor.join("a/self::node()", "../c",
+        Simplification.PRESERVE_PREDICATES));
+    assertEquals("a/parent::node()/../c", XPathProcessor.join("a/parent::node()", "../c",
+        Simplification.PRESERVE_PREDICATES));
+    assertEquals("a/./../c", XPathProcessor.join("a/.", "../c",
+        Simplification.PRESERVE_PREDICATES));
+    assertEquals("a/../../c", XPathProcessor.join("a/..", "../c",
+        Simplification.PRESERVE_PREDICATES));
 
     // A step that did go somewhere still cancels.
-    assertEquals("a/c", XPathProcessor.join("a/b", "../c"));
+    assertEquals("a/c", XPathProcessor.join("a/b", "../c", Simplification.PRESERVE_PREDICATES));
   }
 
   @Test
   void testJoin_MustNotRewriteTheStepsItWasGiven() {
-    assertEquals("child::a/attribute::x", XPathProcessor.join("child::a", "attribute::x"));
-    assertEquals("self::node()/b", XPathProcessor.join("self::node()", "b"));
+    assertEquals("child::a/attribute::x", XPathProcessor.join("child::a", "attribute::x",
+        Simplification.PRESERVE_PREDICATES));
+    assertEquals("self::node()/b", XPathProcessor.join("self::node()", "b",
+        Simplification.PRESERVE_PREDICATES));
   }
 
   @Test
@@ -342,31 +342,36 @@ class XPathProcessorTest {
 
   @Test
   void testJoin() {
-    assertEquals("a/b/c/d", XPathProcessor.join("a/b", "c/d"));
-    assertEquals("a/x/y", XPathProcessor.join("a/b/c", "../../x/y"));
+    assertEquals("a/b/c/d", XPathProcessor.join("a/b", "c/d", Simplification.PRESERVE_PREDICATES));
+    assertEquals("a/x/y", XPathProcessor.join("a/b/c", "../../x/y",
+        Simplification.PRESERVE_PREDICATES));
   }
 
   @Test
   void testJoinPreservesPredicates() {
-    assertEquals("a/b/c[x = 'y']/d", XPathProcessor.join("a/b", "c[x = 'y']/d"));
-    assertEquals("a[x = 'y']/b/c", XPathProcessor.join("a[x = 'y']/b", "c"));
-    assertEquals("a[x = 'y']/b[p]/c[q]", XPathProcessor.join("a[x = 'y']", "b[p]/c[q]"));
+    assertEquals("a/b/c[x = 'y']/d", XPathProcessor.join("a/b", "c[x = 'y']/d",
+        Simplification.PRESERVE_PREDICATES));
+    assertEquals("a[x = 'y']/b/c", XPathProcessor.join("a[x = 'y']/b", "c",
+        Simplification.PRESERVE_PREDICATES));
+    assertEquals("a[x = 'y']/b[p]/c[q]", XPathProcessor.join("a[x = 'y']", "b[p]/c[q]",
+        Simplification.PRESERVE_PREDICATES));
   }
 
   @Test
   void testJoinPreservesTheLeadingSeparator() {
-    assertEquals("a/b/c", XPathProcessor.join("a/b", "c"));
-    assertEquals("/a/b/c", XPathProcessor.join("/a/b", "c"));
-    assertEquals("/a/b[x = 'y']/c", XPathProcessor.join("/a/b[x = 'y']", "c"));
+    assertEquals("a/b/c", XPathProcessor.join("a/b", "c", Simplification.PRESERVE_PREDICATES));
+    assertEquals("/a/b/c", XPathProcessor.join("/a/b", "c", Simplification.PRESERVE_PREDICATES));
+    assertEquals("/a/b[x = 'y']/c", XPathProcessor.join("/a/b[x = 'y']", "c",
+        Simplification.PRESERVE_PREDICATES));
 
     // "/a" and "//a" do not select the same thing, so the separator is kept as it was written.
-    assertEquals("//a/b", XPathProcessor.join("//a", "b"));
+    assertEquals("//a/b", XPathProcessor.join("//a", "b", Simplification.PRESERVE_PREDICATES));
 
     // When the back-steps consume the whole of the first part, the result is still anchored at the
     // root, and must not become a descendant search.
-    assertEquals("/b", XPathProcessor.join("/", "b"));
-    assertEquals("/b", XPathProcessor.join("/a", "../b"));
-    assertEquals("b", XPathProcessor.join("a", "../b"));
+    assertEquals("/b", XPathProcessor.join("/", "b", Simplification.PRESERVE_PREDICATES));
+    assertEquals("/b", XPathProcessor.join("/a", "../b", Simplification.PRESERVE_PREDICATES));
+    assertEquals("b", XPathProcessor.join("a", "../b", Simplification.PRESERVE_PREDICATES));
   }
 
   /**
@@ -375,9 +380,10 @@ class XPathProcessorTest {
    */
   @Test
   void testJoinKeepsTheFirstStepOfADescendantSearch() {
-    assertEquals("//a/..", XPathProcessor.join("//a", ".."));
-    assertEquals("//a/../b", XPathProcessor.join("//a", "../b"));
-    assertEquals("//a/b", XPathProcessor.join("//a", "b"));
+    assertEquals("//a/..", XPathProcessor.join("//a", "..", Simplification.PRESERVE_PREDICATES));
+    assertEquals("//a/../b", XPathProcessor.join("//a", "../b",
+        Simplification.PRESERVE_PREDICATES));
+    assertEquals("//a/b", XPathProcessor.join("//a", "b", Simplification.PRESERVE_PREDICATES));
   }
 
   /**
@@ -386,23 +392,26 @@ class XPathProcessorTest {
    */
   @Test
   void testJoinSeesTheAnchorPastAComment() {
-    assertEquals("/a/b", XPathProcessor.join("(: a comment :) /a", "b"));
-    assertEquals("//a/b", XPathProcessor.join("(: a comment :) //a", "b"));
-    assertEquals("a/b", XPathProcessor.join("(: a comment :) a", "b"));
+    assertEquals("/a/b", XPathProcessor.join("(: a comment :) /a", "b",
+        Simplification.PRESERVE_PREDICATES));
+    assertEquals("//a/b", XPathProcessor.join("(: a comment :) //a", "b",
+        Simplification.PRESERVE_PREDICATES));
+    assertEquals("a/b", XPathProcessor.join("(: a comment :) a", "b",
+        Simplification.PRESERVE_PREDICATES));
   }
 
   /** A path inside a predicate has its own anchor, which is not the anchor of the path. */
   @Test
   void testJoinTakesTheAnchorOfTheOuterPath() {
-    assertEquals("a[/b]/c", XPathProcessor.join("a[/b]", "c"));
-    assertEquals("/a[b]/c", XPathProcessor.join("/a[b]", "c"));
+    assertEquals("a[/b]/c", XPathProcessor.join("a[/b]", "c", Simplification.PRESERVE_PREDICATES));
+    assertEquals("/a[b]/c", XPathProcessor.join("/a[b]", "c", Simplification.PRESERVE_PREDICATES));
   }
 
   @Test
   void testJoinResolvingToWhereItStarted() {
-    assertEquals("/", XPathProcessor.join("/a", ".."));
-    assertEquals("/", XPathProcessor.join("/a/b", "../.."));
-    assertEquals(".", XPathProcessor.join("a", ".."));
-    assertEquals(".", XPathProcessor.join("a/b", "../.."));
+    assertEquals("/", XPathProcessor.join("/a", "..", Simplification.PRESERVE_PREDICATES));
+    assertEquals("/", XPathProcessor.join("/a/b", "../..", Simplification.PRESERVE_PREDICATES));
+    assertEquals(".", XPathProcessor.join("a", "..", Simplification.PRESERVE_PREDICATES));
+    assertEquals(".", XPathProcessor.join("a/b", "../..", Simplification.PRESERVE_PREDICATES));
   }
 }

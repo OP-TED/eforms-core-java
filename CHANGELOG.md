@@ -1,3 +1,30 @@
+# Changes since 2.0.0-alpha.1
+
+These changes are on the `develop` branch and will be part of the next pre-release.
+
+## What you need to change
+
+- **`SdkRepositoryFactory` takes the SDK version and the root SDK folder**: `getSdkNodeRepository`, `getSdkFieldRepository` and `getSdkDataTypeRepository` now take an `SdkVersion` and the root SDK folder, like `SdkResourceLoader`. If you passed the version as text and the folder of one SDK version, pass `new SdkVersion(...)` and the root SDK folder instead.
+- Every method of `SdkRepositoryFactory` throws `InstantiationException` when it cannot create the repository: a missing folder or file, or an SDK version this library does not support. Its message gives the reason; when another error is the reason, for example the error of the file system, it is kept as the cause. `getSdkDataTypeRepository` now declares it too. The data types of SDK 1 come from this library and need nothing from the folder, so they are always returned. The code lists read each code list file only when it is first asked for, so a code list file that is missing or cannot be read is not reported when the repository is created.
+- `SdkComponentFactory.getComponentImpl` and the methods of `SdkEntityFactory` now have forms that take an `SdkVersion`. The forms that take the SDK version as text are deprecated.
+- The public constructors of `SdkNodeRepository`, `SdkFieldRepository`, `SdkDataTypeRepository`, `SdkCodelistRepository` and `SdkNoticeTypeRepository`, and `SdkDataTypeRepository.createDefault()`, are removed. Obtain these repositories from `SdkRepositoryFactory`, which reads SDK 2 only from `fields/fwd`.
+- The public constructors of `SdkNodeRepositoryV1`, `SdkNodeRepositoryV2`, `SdkFieldRepositoryV1` and `SdkFieldRepositoryV2` now take an `SdkVersion` instead of text. Use `SdkRepositoryFactory` instead of these constructors.
+- If you extend `MapFromJson`: its protected `sdkVersion` field and its constructors now use an `SdkVersion` instead of text.
+- `SdkVersion` is now final.
+- `SdkFieldV2`, the field of SDK 2, reads only the SDK 2 format (the JSON format of `fields/fwd/fields.json`). It no longer reads the SDK 1 format (the JSON format of `fields/fields.json`): if you build SDK 2 fields from JSON yourself, write it in the SDK 2 format. Its constructor that took the `codeList` and `repeatable` objects of the SDK 1 format is removed. Jackson now creates an `SdkFieldV2` with `SdkFieldV2(JsonNode)`, so it reads a field exactly as this library does.
+- `XPathProcessor.join(String, String)`, deprecated since 1.9.0, is removed. Use `join(String, String, Simplification)` and say which simplification you want; `Simplification.PRESERVE_PREDICATES` gives the same result.
+- `XPathStep.isSimilarTo(XPathStep)`, deprecated since 1.3.0, is removed. Use `isSameAsOrNarrowerThan(XPathStep)`, which gives the same result.
+
+## Improvements
+
+- `SdkRepositoryFactory` also gives the repositories of an SDK from the folder of that SDK, wherever it is and whatever its name: `getSdkNodeRepositoryFromFolder`, `getSdkFieldRepositoryFromFolder`, `getSdkDataTypeRepositoryFromFolder`, `getSdkCodelistRepositoryFromFolder` and `getSdkNoticeTypeRepositoryFromFolder`.
+- `SdkResourceLoader.getSdkFolder` gives the folder of an SDK version under the root SDK folder.
+- `SdkRepositoryFactory` also gives the code lists and the notice types of an SDK (`getSdkCodelistRepository`, `getSdkNoticeTypeRepository`).
+- When an SDK cannot be loaded, for example because a file is missing, the error now names the reason.
+- The data types of SDK 2 come from its `fields/fwd/data-types.json`. SDK 1 has no such file, so its data types still come from this library.
+- `SdkVersion` is serialisable.
+- For classes that extend this library: `SdkComponentType.DATA_TYPE_REPOSITORY` and the classes `SdkDataTypeRepositoryV1` and `SdkDataTypeRepositoryV2` give the data types of each major version; `SdkDataTypeRepository` has a protected constructor that takes the content of a data-types file, and protected `readResource()` and `readSdkFile(Path)` that read it; `SdkComponentFactory` has a protected `isSupported(SdkVersion, SdkComponentType)`.
+
 # eForms Core Library 2.0.0-alpha.1 Release Notes
 
 The eForms Core Library is a collection of utilities used by the EFX Toolkit for Java Developers and other eForms applications.

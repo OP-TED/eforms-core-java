@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import eu.europa.ted.eforms.sdk.SdkConstants;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
 import eu.europa.ted.eforms.sdk.component.SdkComponentType;
 import eu.europa.ted.eforms.sdk.repository.SdkNodeRepository;
@@ -31,15 +32,12 @@ public class SdkNodeRepositoryV2 extends SdkNodeRepository {
 
   /**
    * @param sdkVersion the version of the SDK
-   * @param sdkPath the folder of the SDK
+   * @param sdkFolder the folder of the SDK, which holds its fields, codelists and notice-types
+   *        folders
    */
-  // The constructor of the base class is deprecated because applications should not choose the
-  // file to read. They use SdkRepositoryFactory, which creates this class, and this class passes
-  // the file of its own SDK version.
-  @SuppressWarnings("removal")
-  public SdkNodeRepositoryV2(final String sdkVersion, final Path sdkPath)
+  public SdkNodeRepositoryV2(final SdkVersion sdkVersion, final Path sdkFolder)
       throws InstantiationException {
-    super(sdkVersion, sdkPath.resolve(SdkConstants.SdkResource.FIELDS_FWD_NODES_JSON.getPath()));
+    super(sdkVersion, sdkFolder.resolve(SdkConstants.SdkResource.FIELDS_FWD_NODES_JSON.getPath()));
   }
 
   @Override

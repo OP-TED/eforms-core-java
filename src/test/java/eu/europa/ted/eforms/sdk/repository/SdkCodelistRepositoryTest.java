@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import com.helger.genericode.v10.Identification;
 import com.helger.genericode.v10.LongName;
 import eu.europa.ted.eforms.sdk.entity.SdkCodelist;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 
 class SdkCodelistRepositoryTest {
   private Identification identification;
@@ -28,7 +29,7 @@ class SdkCodelistRepositoryTest {
   @Test
   void testGetObject() {
     final SdkCodelistRepository repository =
-        new SdkCodelistRepository("999.0", Path.of("src", "test", "resources", "codelists", "/"));
+        new SdkCodelistRepository(new SdkVersion("999.0"), Path.of("src", "test", "resources", "codelists", "/"));
 
     Optional<SdkCodelist> codelist = Optional.ofNullable(repository.get("accessibility"));
 
@@ -45,7 +46,7 @@ class SdkCodelistRepositoryTest {
   @Test
   void testGetOrDefaultObjectSdkCodelist() {
     final SdkCodelistRepository repository =
-        new SdkCodelistRepository("999.0", Path.of("src", "test", "resources", "codelists", "/"));
+        new SdkCodelistRepository(new SdkVersion("999.0"), Path.of("src", "test", "resources", "codelists", "/"));
 
     final SdkCodelist defaultCodelist =
         new DummySdkCodelist("default-codelist", "1", Arrays.asList("code1", "code2"), null);

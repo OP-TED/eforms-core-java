@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Path;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.entity.SdkNode;
 import eu.europa.ted.eforms.sdk.entity.v1.SdkNodeV1;
 import eu.europa.ted.eforms.sdk.entity.v2.SdkNodeV2;
@@ -31,13 +32,13 @@ import eu.europa.ted.eforms.sdk.entity.v2.SdkNodeV2;
 class SdkNodeRepositoryTest {
 
   /** SDK 1 publishes its nodes in fields/fields.json. */
-  private static final String SDK_1 = "1.16";
+  private static final SdkVersion SDK_1 = new SdkVersion("1.16");
 
   /** SDK 2 publishes its nodes in fields/fwd/nodes.json. */
-  private static final String SDK_2 = "2.0";
+  private static final SdkVersion SDK_2 = new SdkVersion("2.0");
 
   /**
-   * The folders of the SDKs, one per version. The two hold different nodes on purpose, so that a
+   * The root SDK folder, which holds one folder per SDK version. The two hold different nodes on purpose, so that a
    * test can tell which one was read.
    */
   private static final Path SDK_ROOT = Path.of("src", "test", "resources", "sdk-fixture");
@@ -47,7 +48,7 @@ class SdkNodeRepositoryTest {
 
   @Test
   void testSdk1ReadsTheNodesFromFieldsJson() throws InstantiationException {
-    SdkNodeRepository nodes = SdkRepositoryFactory.getSdkNodeRepository(SDK_1, SDK_ROOT.resolve(SDK_1));
+    SdkNodeRepository nodes = SdkRepositoryFactory.getSdkNodeRepository(SDK_1, SDK_ROOT);
 
     assertEquals(2, nodes.size());
     assertEquals("/*/cac:ProcurementProjectLot", nodes.get("ND-Lot").getXpathAbsolute());
@@ -61,7 +62,7 @@ class SdkNodeRepositoryTest {
    */
   @Test
   void testSdk2ReadsTheNodesFromTheFwdFile() throws InstantiationException {
-    SdkNodeRepository nodes = SdkRepositoryFactory.getSdkNodeRepository(SDK_2, SDK_ROOT.resolve(SDK_2));
+    SdkNodeRepository nodes = SdkRepositoryFactory.getSdkNodeRepository(SDK_2, SDK_ROOT);
 
     assertEquals(3, nodes.size());
     assertNotNull(nodes.get(NODE_OF_THE_FWD_FILE),
@@ -73,8 +74,8 @@ class SdkNodeRepositoryTest {
   /** The nodes have the same properties in both files, so the node entities do not change. */
   @Test
   void testTheNodePropertiesAreTheSameInBothFiles() throws InstantiationException {
-    SdkNode ofSdk1 = SdkRepositoryFactory.getSdkNodeRepository(SDK_1, SDK_ROOT.resolve(SDK_1)).get("ND-Lot");
-    SdkNode ofSdk2 = SdkRepositoryFactory.getSdkNodeRepository(SDK_2, SDK_ROOT.resolve(SDK_2)).get("ND-Lot");
+    SdkNode ofSdk1 = SdkRepositoryFactory.getSdkNodeRepository(SDK_1, SDK_ROOT).get("ND-Lot");
+    SdkNode ofSdk2 = SdkRepositoryFactory.getSdkNodeRepository(SDK_2, SDK_ROOT).get("ND-Lot");
 
     assertEquals(ofSdk1.getId(), ofSdk2.getId());
     assertEquals(ofSdk1.getParentId(), ofSdk2.getParentId());
@@ -87,8 +88,8 @@ class SdkNodeRepositoryTest {
   /** The parents are wired whichever file the nodes come from, so the ancestry resolves. */
   @Test
   void testTheParentsAreWiredForBothVersions() throws InstantiationException {
-    SdkNodeRepository ofSdk1 = SdkRepositoryFactory.getSdkNodeRepository(SDK_1, SDK_ROOT.resolve(SDK_1));
-    SdkNodeRepository ofSdk2 = SdkRepositoryFactory.getSdkNodeRepository(SDK_2, SDK_ROOT.resolve(SDK_2));
+    SdkNodeRepository ofSdk1 = SdkRepositoryFactory.getSdkNodeRepository(SDK_1, SDK_ROOT);
+    SdkNodeRepository ofSdk2 = SdkRepositoryFactory.getSdkNodeRepository(SDK_2, SDK_ROOT);
 
     assertEquals("ND-Root", ofSdk1.get("ND-Lot").getParent().getId());
     assertNull(ofSdk1.get("ND-Root").getParent(), "the root has no parent");
@@ -102,7 +103,7 @@ class SdkNodeRepositoryTest {
   /** The stable identifiers of the nodes are read in full, and each gives its node. */
   @Test
   void testTheStableIdsOfTheNodesAreLoaded() throws InstantiationException {
-    SdkNodeRepository ofSdk2 = SdkRepositoryFactory.getSdkNodeRepository(SDK_2, SDK_ROOT.resolve(SDK_2));
+    SdkNodeRepository ofSdk2 = SdkRepositoryFactory.getSdkNodeRepository(SDK_2, SDK_ROOT);
 
     assertEquals(2, ofSdk2.getStableIds().size());
     assertEquals("ND-Root", ofSdk2.getNodeIdByStableId("root"));
@@ -114,13 +115,13 @@ class SdkNodeRepositoryTest {
   /** An unknown key gives no result, and is not an error. */
   @Test
   void testAnUnknownStableIdGivesNothing() throws InstantiationException {
-    assertNull(SdkRepositoryFactory.getSdkNodeRepository(SDK_2, SDK_ROOT.resolve(SDK_2)).getNodeIdByStableId("thereIsNoSuchKey"));
+    assertNull(SdkRepositoryFactory.getSdkNodeRepository(SDK_2, SDK_ROOT).getNodeIdByStableId("thereIsNoSuchKey"));
   }
 
   /** SDK 1 has no such map, so the lookup gives no result. */
   @Test
   void testSdk1HasNoStableIds() throws InstantiationException {
-    SdkNodeRepository ofSdk1 = SdkRepositoryFactory.getSdkNodeRepository(SDK_1, SDK_ROOT.resolve(SDK_1));
+    SdkNodeRepository ofSdk1 = SdkRepositoryFactory.getSdkNodeRepository(SDK_1, SDK_ROOT);
 
     assertTrue(ofSdk1.getStableIds().isEmpty());
     assertNull(ofSdk1.getNodeIdByStableId("root"));
@@ -129,23 +130,10 @@ class SdkNodeRepositoryTest {
   /** Each SDK version gets its own node implementation, as before. */
   @Test
   void testEachSdkVersionGetsItsOwnNodes() throws InstantiationException {
-    SdkNode ofSdk1 = SdkRepositoryFactory.getSdkNodeRepository(SDK_1, SDK_ROOT.resolve(SDK_1)).get("ND-Root");
-    SdkNode ofSdk2 = SdkRepositoryFactory.getSdkNodeRepository(SDK_2, SDK_ROOT.resolve(SDK_2)).get("ND-Root");
+    SdkNode ofSdk1 = SdkRepositoryFactory.getSdkNodeRepository(SDK_1, SDK_ROOT).get("ND-Root");
+    SdkNode ofSdk2 = SdkRepositoryFactory.getSdkNodeRepository(SDK_2, SDK_ROOT).get("ND-Root");
 
     assertTrue(ofSdk1 instanceof SdkNodeV1, "SDK 1 gives " + ofSdk1.getClass());
     assertTrue(ofSdk2 instanceof SdkNodeV2, "SDK 2 gives " + ofSdk2.getClass());
-  }
-
-  /**
-   * The constructor that takes a fields.json reads the xmlStructure array of the file it is given.
-   */
-  @Test
-  @SuppressWarnings("removal")
-  void testTheConstructorReadsTheXmlStructureOfTheFileItIsGiven() throws InstantiationException {
-    SdkNodeRepository nodes = new SdkNodeRepository(SDK_1,
-        SDK_ROOT.resolve(Path.of("1.16", "fields", "fields.json")));
-
-    assertEquals(2, nodes.size());
-    assertEquals("ND-Root", nodes.get("ND-Lot").getParent().getId());
   }
 }

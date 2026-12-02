@@ -19,20 +19,21 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import eu.europa.ted.eforms.sdk.SdkConstants;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 
 public abstract class MapFromJson<T> extends HashMap<String, T> {
   private static final long serialVersionUID = 1L;
 
   private static final Logger logger = LoggerFactory.getLogger(MapFromJson.class);
 
-  protected final String sdkVersion;
+  protected final SdkVersion sdkVersion;
 
   @SuppressWarnings("unused")
   private MapFromJson() {
     throw new UnsupportedOperationException();
   }
 
-  protected MapFromJson(final String sdkVersion, final Path jsonPath)
+  protected MapFromJson(final SdkVersion sdkVersion, final Path jsonPath)
       throws InstantiationException {
     this.sdkVersion = sdkVersion;
 
@@ -40,11 +41,12 @@ public abstract class MapFromJson<T> extends HashMap<String, T> {
       populateMap(jsonPath);
     } catch (IOException e) {
       throw new RuntimeException(MessageFormat
-          .format("Failed to set resource filepath to [{0}]. Error was: {1}", jsonPath, e));
+          .format("Failed to set resource filepath to [{0}]. Error was: {1}", jsonPath, e), e);
     }
   }
 
-  protected MapFromJson(final String sdkVersion, final Path jsonPath, final Object... context)
+  protected MapFromJson(final SdkVersion sdkVersion, final Path jsonPath,
+      final Object... context)
       throws InstantiationException {
     this.sdkVersion = sdkVersion;
 
@@ -52,7 +54,7 @@ public abstract class MapFromJson<T> extends HashMap<String, T> {
       populateMap(jsonPath, context);
     } catch (IOException e) {
       throw new RuntimeException(MessageFormat
-          .format("Failed to set resource filepath to [{0}]. Error was: {1}", jsonPath, e));
+          .format("Failed to set resource filepath to [{0}]. Error was: {1}", jsonPath, e), e);
     }
   }
 

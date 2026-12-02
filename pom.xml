@@ -507,6 +507,8 @@
           <parameter>
             <!-- Break the build in case the semantic versioning is violated -->
             <breakBuildBasedOnSemanticVersioning>true</breakBuildBasedOnSemanticVersioning>
+            <!-- Compare with the latest final release: pre-releases of a major version may change its API -->
+            <oldVersionPattern>\d+\.\d+\.\d+</oldVersionPattern>
             <!-- Output only modified classes/methods in the report -->
             <onlyModified>true</onlyModified>
           </parameter>
