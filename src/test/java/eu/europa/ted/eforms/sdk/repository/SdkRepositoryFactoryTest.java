@@ -48,7 +48,7 @@ class SdkRepositoryFactoryTest {
   private static final Path SDK_ROOT = Path.of("src", "test", "resources", "sdk-fixture");
 
   @Test
-  void testTheCodelistsAreReadFromTheFolderOfTheSdkVersion() {
+  void testTheCodelistsAreReadFromTheFolderOfTheSdkVersion() throws InstantiationException {
     final SdkCodelistRepository ofSdk1 =
         SdkRepositoryFactory.getSdkCodelistRepository(SDK_1, SDK_ROOT);
     final SdkCodelistRepository ofSdk2 =
@@ -82,7 +82,26 @@ class SdkRepositoryFactoryTest {
     assertEquals(resource, SdkRepositoryFactory.getSdkDataTypeRepository(SDK_1, SDK_ROOT));
   }
 
-  /** A root without the folder of the requested SDK version is an error that names the folder. */
+  /**
+   * SDK 1 has no data types of its own, so its data types never need the folder of the SDK: they
+   * are returned even when that folder does not exist.
+   */
+  @Test
+  void testTheDataTypesOfSdk1NeedNoFolder(@TempDir final Path anywhere)
+      throws InstantiationException {
+    final SdkDataTypeRepository resource =
+        new SdkDataTypeRepository(SdkDataTypeRepository.readResource());
+
+    assertEquals(resource,
+        SdkRepositoryFactory.getSdkDataTypeRepository(new SdkVersion("1.99"), SDK_ROOT));
+    assertEquals(resource, SdkRepositoryFactory.getSdkDataTypeRepositoryFromFolder(SDK_1,
+        anywhere.resolve("missing")));
+  }
+
+  /**
+   * A root without the folder of the requested SDK version is an error that names the folder. SDK
+   * 1 data types are the exception, see {@link #testTheDataTypesOfSdk1NeedNoFolder(Path)}.
+   */
   @Test
   void testAMissingSdkVersionIsAnErrorThatNamesItsFolder() {
     assertNamesTheMissingFolder(SDK_ROOT.resolve("1.99"),
@@ -113,6 +132,41 @@ class SdkRepositoryFactoryTest {
         () -> SdkRepositoryFactory.getSdkFieldRepositoryFromFolder(SDK_2, emptySdkFolder, null));
     assertNamesTheMissingFile(emptySdkFolder.resolve(Path.of("fields", "fwd", "data-types.json")),
         () -> SdkRepositoryFactory.getSdkDataTypeRepositoryFromFolder(SDK_2, emptySdkFolder));
+    for (final SdkVersion sdkVersion : new SdkVersion[] {SDK_1, SDK_2}) {
+      assertNamesTheMissingFile(emptySdkFolder.resolve("codelists"),
+          () -> SdkRepositoryFactory.getSdkCodelistRepositoryFromFolder(sdkVersion,
+              emptySdkFolder));
+      assertNamesTheMissingFile(emptySdkFolder.resolve(Path.of("notice-types", "notice-types.json")),
+          () -> SdkRepositoryFactory.getSdkNoticeTypeRepositoryFromFolder(sdkVersion,
+              emptySdkFolder));
+    }
+  }
+
+  /**
+   * An SDK version that this library does not support is an error for every repository, raised
+   * when the repository is created, not later when it is read.
+   */
+  @Test
+  void testAnUnsupportedSdkVersionIsAnError() {
+    final SdkVersion sdk3 = new SdkVersion("3.0");
+    final Path sdkFolder = SDK_ROOT.resolve(SDK_2.toString());
+
+    final Executable[] loadings = {
+        () -> SdkRepositoryFactory.getSdkNodeRepository(sdk3, SDK_ROOT),
+        () -> SdkRepositoryFactory.getSdkFieldRepository(sdk3, SDK_ROOT, null),
+        () -> SdkRepositoryFactory.getSdkDataTypeRepository(sdk3, SDK_ROOT),
+        () -> SdkRepositoryFactory.getSdkCodelistRepository(sdk3, SDK_ROOT),
+        () -> SdkRepositoryFactory.getSdkNoticeTypeRepository(sdk3, SDK_ROOT),
+        () -> SdkRepositoryFactory.getSdkNodeRepositoryFromFolder(sdk3, sdkFolder),
+        () -> SdkRepositoryFactory.getSdkFieldRepositoryFromFolder(sdk3, sdkFolder, null),
+        () -> SdkRepositoryFactory.getSdkDataTypeRepositoryFromFolder(sdk3, sdkFolder),
+        () -> SdkRepositoryFactory.getSdkCodelistRepositoryFromFolder(sdk3, sdkFolder),
+        () -> SdkRepositoryFactory.getSdkNoticeTypeRepositoryFromFolder(sdk3, sdkFolder)};
+
+    for (final Executable loading : loadings) {
+      final InstantiationException e = assertThrows(InstantiationException.class, loading);
+      assertTrue(e.getMessage().contains("3.0"), e.getMessage());
+    }
   }
 
   /**
@@ -147,9 +201,10 @@ class SdkRepositoryFactoryTest {
 
   private static void assertNamesTheMissingFolder(final Path missingFolder,
       final Executable loading) {
-    final IllegalArgumentException e = assertThrows(IllegalArgumentException.class, loading);
+    final InstantiationException e = assertThrows(InstantiationException.class, loading);
 
     assertTrue(e.getMessage().contains(missingFolder.toAbsolutePath().toString()), e.getMessage());
+    assertNotNull(e.getCause());
   }
 
   private static void assertNamesTheMissingFile(final Path missingFile, final Executable loading) {

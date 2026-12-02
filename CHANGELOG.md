@@ -5,7 +5,7 @@ These changes are on the `develop` branch and will be part of the next pre-relea
 ## What you need to change
 
 - **`SdkRepositoryFactory` takes the SDK version and the root SDK folder**: `getSdkNodeRepository`, `getSdkFieldRepository` and `getSdkDataTypeRepository` now take an `SdkVersion` and the root SDK folder, like `SdkResourceLoader`. If you passed the version as text and the folder of one SDK version, pass `new SdkVersion(...)` and the root SDK folder instead.
-- `getSdkDataTypeRepository` now declares `InstantiationException`.
+- Every method of `SdkRepositoryFactory` throws `InstantiationException`, with the reason as its cause, when it cannot load the SDK: a missing folder or file, or an SDK version this library does not support. The code list methods now declare it too.
 - The methods that take the SDK version as text in `SdkComponentFactory` and `SdkEntityFactory` are deprecated. Use the ones that take an `SdkVersion`.
 - The public constructors of `SdkNodeRepository`, `SdkFieldRepository`, `SdkDataTypeRepository`, `SdkCodelistRepository` and `SdkNoticeTypeRepository`, and `SdkDataTypeRepository.createDefault()`, are removed. `SdkRepositoryFactory` is the only way to obtain these repositories, and it reads SDK 2 only from `fields/fwd`.
 - `XPathProcessor.join(String, String)`, deprecated since 1.9.0, is removed. Use `join(String, String, Simplification)` and say which simplification you want; `Simplification.PRESERVE_PREDICATES` gives the same result.

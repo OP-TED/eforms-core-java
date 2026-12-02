@@ -45,19 +45,15 @@ public class SdkResourceLoader {
 
   /**
    * Returns the folder of the given SDK version under the root SDK folder: the folder that
-   * {@link SdkDownloader} creates for that version.
+   * {@link SdkDownloader} creates for that version. The folder is not required to exist: whoever
+   * reads from it reports what is missing.
    *
    * @param sdkVersion The target SDK version
    * @param sdkRootPath Path of the root SDK folder; the default root if null
    * @return The folder of that SDK version
    */
   public static Path getSdkFolder(final SdkVersion sdkVersion, final Path sdkRootPath) {
-    final Path result = folderOf(sdkVersion, sdkRootPath);
-
-    Validate.isTrue(Files.exists(result),
-        MessageFormat.format("Resource [{0}] does not exist", result));
-
-    return result;
+    return folderOf(sdkVersion, sdkRootPath);
   }
 
   private static Path folderOf(final SdkVersion sdkVersion, final Path sdkRootPath) {

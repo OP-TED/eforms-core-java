@@ -192,6 +192,19 @@ public abstract class SdkComponentFactory {
     return descriptor.createInstance(initArgs);
   }
 
+  /**
+   * @param sdkVersion the version of the SDK
+   * @param componentType the type of component
+   * @return whether a component of that type, without qualifier, is registered for the major
+   *         version of that SDK
+   */
+  protected boolean isSupported(final SdkVersion sdkVersion,
+      final SdkComponentType componentType) {
+    return Optional.ofNullable(componentsMap.get(normalizeVersion(sdkVersion)))
+        .map(components -> components.containsKey(new ComponentSelector(componentType, "")))
+        .orElse(false);
+  }
+
   private static String normalizeVersion(final SdkVersion version) {
     int major = Integer.parseInt(version.getMajor());
     if (major > 0) {
