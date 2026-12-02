@@ -6,8 +6,11 @@ These changes are on the `develop` branch and will be part of the next pre-relea
 
 - **`SdkRepositoryFactory` takes the SDK version and the root SDK folder**: `getSdkNodeRepository`, `getSdkFieldRepository` and `getSdkDataTypeRepository` now take an `SdkVersion` and the root SDK folder, like `SdkResourceLoader`. If you passed the version as text and the folder of one SDK version, pass `new SdkVersion(...)` and the root SDK folder instead.
 - Every method of `SdkRepositoryFactory` throws `InstantiationException`, with the reason as its cause, when it cannot load the SDK: a missing folder or file, or an SDK version this library does not support. The code list methods now declare it too.
-- The methods that take the SDK version as text in `SdkComponentFactory` and `SdkEntityFactory` are deprecated. Use the ones that take an `SdkVersion`.
-- The public constructors of `SdkNodeRepository`, `SdkFieldRepository`, `SdkDataTypeRepository`, `SdkCodelistRepository` and `SdkNoticeTypeRepository`, and `SdkDataTypeRepository.createDefault()`, are removed. `SdkRepositoryFactory` is the only way to obtain these repositories, and it reads SDK 2 only from `fields/fwd`.
+- `SdkComponentFactory.getComponentImpl` and the methods of `SdkEntityFactory` now have forms that take an `SdkVersion`. The forms that take the SDK version as text are deprecated.
+- The public constructors of `SdkNodeRepository`, `SdkFieldRepository`, `SdkDataTypeRepository`, `SdkCodelistRepository` and `SdkNoticeTypeRepository`, and `SdkDataTypeRepository.createDefault()`, are removed. Obtain these repositories from `SdkRepositoryFactory`, which reads SDK 2 only from `fields/fwd`.
+- The public constructors of `SdkNodeRepositoryV1`, `SdkNodeRepositoryV2`, `SdkFieldRepositoryV1` and `SdkFieldRepositoryV2` now take an `SdkVersion` instead of text. Use `SdkRepositoryFactory` instead of these constructors.
+- If you extend `MapFromJson`: its protected `sdkVersion` field and its constructors now use an `SdkVersion` instead of text.
+- `SdkVersion` is now final.
 - `XPathProcessor.join(String, String)`, deprecated since 1.9.0, is removed. Use `join(String, String, Simplification)` and say which simplification you want; `Simplification.PRESERVE_PREDICATES` gives the same result.
 - `XPathStep.isSimilarTo(XPathStep)`, deprecated since 1.3.0, is removed. Use `isSameAsOrNarrowerThan(XPathStep)`, which gives the same result.
 
@@ -17,6 +20,8 @@ These changes are on the `develop` branch and will be part of the next pre-relea
 - `SdkResourceLoader.getSdkFolder` gives the folder of an SDK version under the root SDK folder.
 - `SdkRepositoryFactory` also gives the code lists and the notice types of an SDK (`getSdkCodelistRepository`, `getSdkNoticeTypeRepository`).
 - When an SDK cannot be loaded, for example because a file is missing, the error now names the reason.
+- The data types of SDK 2 come from its `fields/fwd/data-types.json`. SDK 1 has no such file, so its data types still come from this library.
+- `SdkVersion` is serialisable.
 
 # eForms Core Library 2.0.0-alpha.1 Release Notes
 
