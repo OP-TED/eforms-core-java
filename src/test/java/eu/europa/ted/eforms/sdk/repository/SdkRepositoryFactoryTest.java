@@ -143,6 +143,25 @@ class SdkRepositoryFactoryTest {
   }
 
   /**
+   * SDK 2 is read only from fields/fwd, in the SDK 2 format. An SDK 2 folder that has the SDK 1
+   * format of fields/fields.json but no fields/fwd cannot be loaded.
+   */
+  @Test
+  void testAnSdk2WithoutFwdCannotBeLoadedFromItsFieldsJson(@TempDir final Path sdkFolder)
+      throws IOException {
+    final Path fieldsJson = sdkFolder.resolve(Path.of("fields", "fields.json"));
+    Files.createDirectories(fieldsJson.getParent());
+    Files.copy(SDK_ROOT.resolve(Path.of(SDK_2.toString(), "fields", "fields.json")), fieldsJson);
+
+    assertNamesTheMissingFile(sdkFolder.resolve(Path.of("fields", "fwd", "nodes.json")),
+        () -> SdkRepositoryFactory.getSdkNodeRepositoryFromFolder(SDK_2, sdkFolder));
+    assertNamesTheMissingFile(sdkFolder.resolve(Path.of("fields", "fwd", "fields.json")),
+        () -> SdkRepositoryFactory.getSdkFieldRepositoryFromFolder(SDK_2, sdkFolder, null));
+    assertNamesTheMissingFile(sdkFolder.resolve(Path.of("fields", "fwd", "data-types.json")),
+        () -> SdkRepositoryFactory.getSdkDataTypeRepositoryFromFolder(SDK_2, sdkFolder));
+  }
+
+  /**
    * An SDK version that this library does not support is an error for every repository, raised
    * when the repository is created, not later when it is read.
    */

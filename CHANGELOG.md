@@ -11,6 +11,7 @@ These changes are on the `develop` branch and will be part of the next pre-relea
 - The public constructors of `SdkNodeRepositoryV1`, `SdkNodeRepositoryV2`, `SdkFieldRepositoryV1` and `SdkFieldRepositoryV2` now take an `SdkVersion` instead of text. Use `SdkRepositoryFactory` instead of these constructors.
 - If you extend `MapFromJson`: its protected `sdkVersion` field and its constructors now use an `SdkVersion` instead of text.
 - `SdkVersion` is now final.
+- `SdkFieldV2`, the field of SDK 2, reads only the SDK 2 format (the JSON format of `fields/fwd/fields.json`). It no longer reads the SDK 1 format (the JSON format of `fields/fields.json`): if you build SDK 2 fields from JSON yourself, write it in the SDK 2 format. Its constructor that took the `codeList` and `repeatable` objects of the SDK 1 format is removed.
 - `XPathProcessor.join(String, String)`, deprecated since 1.9.0, is removed. Use `join(String, String, Simplification)` and say which simplification you want; `Simplification.PRESERVE_PREDICATES` gives the same result.
 - `XPathStep.isSimilarTo(XPathStep)`, deprecated since 1.3.0, is removed. Use `isSameAsOrNarrowerThan(XPathStep)`, which gives the same result.
 
