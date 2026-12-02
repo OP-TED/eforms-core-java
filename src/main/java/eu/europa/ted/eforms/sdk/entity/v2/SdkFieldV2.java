@@ -1,5 +1,6 @@
 package eu.europa.ted.eforms.sdk.entity.v2;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.databind.JsonNode;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
 import eu.europa.ted.eforms.sdk.component.SdkComponentType;
@@ -33,6 +34,13 @@ public class SdkFieldV2 extends SdkFieldV1 {
     super(id, type, parentNodeId, xpathAbsolute, xpathRelative, rootCodelistId, repeatable);
   }
 
+  /**
+   * Reads a field in the SDK 2 format. Jackson uses this constructor too, so that
+   * {@code ObjectMapper.readValue(json, SdkFieldV2.class)} reads a field exactly as the ECL does.
+   *
+   * @param fieldNode a field in the SDK 2 format, as in fields/fwd/fields.json
+   */
+  @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
   public SdkFieldV2(JsonNode fieldNode) {
     super(fieldNode);
   }
