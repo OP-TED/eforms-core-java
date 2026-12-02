@@ -13,7 +13,7 @@ import org.apache.commons.lang3.Validate;
 import com.vdurmont.semver4j.Semver;
 import com.vdurmont.semver4j.Semver.SemverType;
 
-public class SdkVersion implements Comparable<SdkVersion>, Serializable {
+public final class SdkVersion implements Comparable<SdkVersion>, Serializable {
   private static final long serialVersionUID = 1L;
 
   /**
