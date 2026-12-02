@@ -31,7 +31,8 @@ import eu.europa.ted.eforms.sdk.resource.SdkResourceLoader;
  * <p>
  * Every method fails with an {@link InstantiationException} when it cannot read what it needs for
  * the SDK version: the version is not supported, or a file or folder it reads is missing or cannot
- * be read. The reason is kept as its cause. Null arguments are programming errors and are not
+ * be read. The message gives the reason. When another error is the reason, for example the error
+ * of the file system, it is kept as the cause. Null arguments are programming errors and are not
  * reported this way.
  * </p>
  */

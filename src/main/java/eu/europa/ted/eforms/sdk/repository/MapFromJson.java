@@ -41,7 +41,7 @@ public abstract class MapFromJson<T> extends HashMap<String, T> {
       populateMap(jsonPath);
     } catch (IOException e) {
       throw new RuntimeException(MessageFormat
-          .format("Failed to set resource filepath to [{0}]. Error was: {1}", jsonPath, e));
+          .format("Failed to set resource filepath to [{0}]. Error was: {1}", jsonPath, e), e);
     }
   }
 
@@ -54,7 +54,7 @@ public abstract class MapFromJson<T> extends HashMap<String, T> {
       populateMap(jsonPath, context);
     } catch (IOException e) {
       throw new RuntimeException(MessageFormat
-          .format("Failed to set resource filepath to [{0}]. Error was: {1}", jsonPath, e));
+          .format("Failed to set resource filepath to [{0}]. Error was: {1}", jsonPath, e), e);
     }
   }
 

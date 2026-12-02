@@ -5,7 +5,7 @@ These changes are on the `develop` branch and will be part of the next pre-relea
 ## What you need to change
 
 - **`SdkRepositoryFactory` takes the SDK version and the root SDK folder**: `getSdkNodeRepository`, `getSdkFieldRepository` and `getSdkDataTypeRepository` now take an `SdkVersion` and the root SDK folder, like `SdkResourceLoader`. If you passed the version as text and the folder of one SDK version, pass `new SdkVersion(...)` and the root SDK folder instead.
-- Every method of `SdkRepositoryFactory` throws `InstantiationException`, with the reason as its cause, when it cannot load the SDK: a missing folder or file, or an SDK version this library does not support. The code list methods now declare it too.
+- Every method of `SdkRepositoryFactory` throws `InstantiationException` when it cannot create the repository: a missing folder or file, or an SDK version this library does not support. Its message gives the reason; when another error is the reason, for example the error of the file system, it is kept as the cause. `getSdkDataTypeRepository` now declares it too. The data types of SDK 1 come from this library and need nothing from the folder, so they are always returned. The code lists read each code list file only when it is first asked for, so a code list file that is missing or cannot be read is not reported when the repository is created.
 - `SdkComponentFactory.getComponentImpl` and the methods of `SdkEntityFactory` now have forms that take an `SdkVersion`. The forms that take the SDK version as text are deprecated.
 - The public constructors of `SdkNodeRepository`, `SdkFieldRepository`, `SdkDataTypeRepository`, `SdkCodelistRepository` and `SdkNoticeTypeRepository`, and `SdkDataTypeRepository.createDefault()`, are removed. Obtain these repositories from `SdkRepositoryFactory`, which reads SDK 2 only from `fields/fwd`.
 - The public constructors of `SdkNodeRepositoryV1`, `SdkNodeRepositoryV2`, `SdkFieldRepositoryV1` and `SdkFieldRepositoryV2` now take an `SdkVersion` instead of text. Use `SdkRepositoryFactory` instead of these constructors.
@@ -23,6 +23,7 @@ These changes are on the `develop` branch and will be part of the next pre-relea
 - When an SDK cannot be loaded, for example because a file is missing, the error now names the reason.
 - The data types of SDK 2 come from its `fields/fwd/data-types.json`. SDK 1 has no such file, so its data types still come from this library.
 - `SdkVersion` is serialisable.
+- For classes that extend this library: `SdkComponentType.DATA_TYPE_REPOSITORY` and the classes `SdkDataTypeRepositoryV1` and `SdkDataTypeRepositoryV2` give the data types of each major version; `SdkDataTypeRepository` has a protected constructor that takes the content of a data-types file, and protected `readResource()` and `readSdkFile(Path)` that read it; `SdkComponentFactory` has a protected `isSupported(SdkVersion, SdkComponentType)`.
 
 # eForms Core Library 2.0.0-alpha.1 Release Notes
 

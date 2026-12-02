@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -140,6 +141,23 @@ class SdkRepositoryFactoryTest {
           () -> SdkRepositoryFactory.getSdkNoticeTypeRepositoryFromFolder(sdkVersion,
               emptySdkFolder));
     }
+  }
+
+  /**
+   * The cause of the error leads to the error of the file system, so that a caller can see why the
+   * file could not be read.
+   */
+  @Test
+  void testAMissingFileKeepsTheErrorOfTheFileSystemAsItsRootCause(
+      @TempDir final Path emptySdkFolder) {
+    final InstantiationException e = assertThrows(InstantiationException.class,
+        () -> SdkRepositoryFactory.getSdkNodeRepositoryFromFolder(SDK_2, emptySdkFolder));
+
+    Throwable rootCause = e;
+    while (rootCause.getCause() != null) {
+      rootCause = rootCause.getCause();
+    }
+    assertTrue(rootCause instanceof NoSuchFileException, String.valueOf(rootCause));
   }
 
   /**
