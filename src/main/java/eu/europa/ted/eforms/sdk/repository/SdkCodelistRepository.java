@@ -20,8 +20,10 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jooq.lambda.Unchecked;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.helger.genericode.v10.CodeListDocument;
 import com.helger.genericode.v10.Identification;
 import com.helger.genericode.v10.LongName;
@@ -63,7 +65,7 @@ public class SdkCodelistRepository extends HashMap<String, SdkCodelist> {
 
     try {
       this.codelistInfoByCodelistIds = getCodelistInfoByCodelistIds(codelistsDir);
-    } catch (IOException e) {
+    } catch (IOException | JacksonException e) {
       throw new RuntimeException(
           MessageFormat.format("Failed to load codelists from [{0}]", codelistsDir), e);
     }
@@ -174,7 +176,8 @@ public class SdkCodelistRepository extends HashMap<String, SdkCodelist> {
    *
    * @param codelistsDir The folder containing the codelists index and files
    * @return A map of codelist IDs to pairs of codelist file paths and contents
-   * @throws IOException If there are failures when discovering and parsing the files
+   * @throws IOException If there are failures when discovering the files (a parsing failure is
+   *         reported by Jackson 3 with an unchecked JacksonException)
    */
   private Map<String, Pair<Path, CodeListDocument>> getCodelistInfoByCodelistIds(
       final Path codelistsDir) throws IOException {
@@ -227,7 +230,11 @@ public class SdkCodelistRepository extends HashMap<String, SdkCodelist> {
   }
 
   private ObjectMapper createObjectMapper() {
-    return new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    // The codelists index is read into its classes with the defaults of Jackson 2, which Jackson 3
+    // changed in several places (for example, filling a collection through its getter).
+    return JsonMapper.builderWithJackson2Defaults()
+        .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+        .build();
   }
 
   @Override
