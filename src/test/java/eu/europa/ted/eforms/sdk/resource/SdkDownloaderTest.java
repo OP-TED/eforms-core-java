@@ -4,12 +4,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
+import tools.jackson.databind.ObjectMapper;
 import eu.europa.ted.MavenTestSetup;
 
 class SdkDownloaderTest extends MavenTestSetup {
@@ -21,18 +19,9 @@ class SdkDownloaderTest extends MavenTestSetup {
     Assertions.assertEquals(sdkFullVersion, Files.readString(versionFilePath));
 
     Path fieldsJsonPath = Path.of(SDK_ROOT_DIR.toString(), sdkDirName, "fields", "fields.json");
-    String sdkVersionOnFieldsJson = StringUtils.EMPTY;
-
-    try (JsonParser jsonParser = new JsonFactory().createParser(fieldsJsonPath.toFile())) {
-      while (jsonParser.nextToken() != JsonToken.END_OBJECT) {
-        if ("sdkVersion".equals(jsonParser.getCurrentName())) {
-          jsonParser.nextToken();
-          sdkVersionOnFieldsJson =
-              StringUtils.removeStart(jsonParser.getValueAsString(), "eforms-sdk-");
-          break;
-        }
-      }
-    }
+    final String sdkVersionOnFieldsJson = Strings.CS.removeStart(
+        new ObjectMapper().readTree(fieldsJsonPath.toFile()).get("sdkVersion").asString(),
+        "eforms-sdk-");
 
     Assertions.assertEquals(sdkBaseVersion, sdkVersionOnFieldsJson);
   }

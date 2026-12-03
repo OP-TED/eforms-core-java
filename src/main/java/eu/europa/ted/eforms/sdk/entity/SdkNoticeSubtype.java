@@ -4,7 +4,7 @@ import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Represents a notice subtype from the SDK's notice-types.json file.
@@ -37,9 +37,9 @@ public abstract class SdkNoticeSubtype implements Comparable<SdkNoticeSubtype> {
   }
 
   protected SdkNoticeSubtype(JsonNode json) {
-    this(json.get("subTypeId").asText(null),
-        json.get("documentType").asText(null),
-        json.get("type").asText(null));
+    this(json.get("subTypeId").asString(null),
+        json.get("documentType").asString(null),
+        json.get("type").asString(null));
   }
 
   /**

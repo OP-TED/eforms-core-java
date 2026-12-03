@@ -19,28 +19,29 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Path;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.entity.SdkDataType;
 
 class SdkDataTypeRepositoryTest {
 
   /** SDK 1 publishes no data types: they come from the resource of this library. */
-  private static final String SDK_1 = "1.16";
+  private static final SdkVersion SDK_1 = new SdkVersion("1.16");
 
   /** SDK 2 publishes its data types in fields/fwd/data-types.json. */
-  private static final String SDK_2 = "2.0";
+  private static final SdkVersion SDK_2 = new SdkVersion("2.0");
 
   /**
-   * The folders of the SDKs, one per version. Only the one of SDK 2 holds a
+   * The root SDK folder, which holds one folder per SDK version. Only the one of SDK 2 holds a
    * fields/fwd/data-types.json, deliberately different from the resource.
    */
   private static final Path SDK_ROOT = Path.of("src", "test", "resources", "sdk-fixture");
 
   private static SdkDataTypeRepository ofSdk1() throws InstantiationException {
-    return SdkRepositoryFactory.getSdkDataTypeRepository(SDK_1, SDK_ROOT.resolve(SDK_1));
+    return SdkRepositoryFactory.getSdkDataTypeRepository(SDK_1, SDK_ROOT);
   }
 
   private static SdkDataTypeRepository ofSdk2() throws InstantiationException {
-    return SdkRepositoryFactory.getSdkDataTypeRepository(SDK_2, SDK_ROOT.resolve(SDK_2));
+    return SdkRepositoryFactory.getSdkDataTypeRepository(SDK_2, SDK_ROOT);
   }
 
   @Test
@@ -142,30 +143,5 @@ class SdkDataTypeRepositoryTest {
     assertNull(date.getAttributeName());
     assertNull(date.getAttributeType());
     assertNull(date.getListName());
-  }
-
-
-  @Test
-  @SuppressWarnings("deprecation")
-  void testCreateDefault_HasTheOriginalTypesWithTheirMasksOnly() throws InstantiationException {
-    final SdkDataTypeRepository defaults = SdkDataTypeRepository.createDefault();
-    final SdkDataTypeRepository dataTypes = ofSdk1();
-
-    assertEquals(Set.of("text", "text-multilingual", "code", "internal-code", "id", "id-ref", "phone",
-        "email", "url", "date", "zoned-date", "time", "zoned-time", "indicator", "integer", "number",
-        "amount", "measure", "duration"), defaults.keySet());
-    for (final SdkDataType dataType : defaults.values()) {
-      assertEquals(dataTypes.get(dataType.getId()).getPrivacyMask(), dataType.getPrivacyMask());
-      assertNull(dataType.getAttributeName());
-      assertNull(dataType.getAttributeType());
-      assertNull(dataType.getListName());
-    }
-  }
-
-  /** The constructor without arguments reads the resource of this library. */
-  @Test
-  @SuppressWarnings("removal")
-  void testTheConstructorWithoutArgumentsReadsTheResource() {
-    assertEquals(23, new SdkDataTypeRepository().size());
   }
 }

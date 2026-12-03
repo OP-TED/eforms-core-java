@@ -5,9 +5,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
 import eu.europa.ted.eforms.sdk.SdkConstants;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.entity.SdkEntityFactory;
 import eu.europa.ted.eforms.sdk.entity.SdkNode;
 
@@ -16,7 +17,7 @@ import eu.europa.ted.eforms.sdk.entity.SdkNode;
  *
  * <p>
  * Each SDK version keeps its nodes in its own file. The repository of an SDK version, which knows
- * that file, is given by {@link SdkRepositoryFactory#getSdkNodeRepository(String, Path)}.
+ * that file, is given by {@link SdkRepositoryFactory#getSdkNodeRepository(SdkVersion, Path)}.
  * </p>
  */
 public class SdkNodeRepository extends MapFromJson<SdkNode> {
@@ -35,15 +36,13 @@ public class SdkNodeRepository extends MapFromJson<SdkNode> {
   private Map<String, String> stableIds;
 
   /**
-   * Creates the repository of the nodes from the xmlStructure array of the given fields.json.
+   * Creates the repository of the nodes of the given file, for the repository of an SDK version.
    *
-   * @deprecated Use {@link SdkRepositoryFactory#getSdkNodeRepository(String, Path)}, which reads
-   *             the nodes of an SDK version from the folder of that SDK. This constructor reads
-   *             only the xmlStructure array of the file it is given, so it cannot read the
-   *             fields/fwd/nodes.json of SDK 2.
+   * @param sdkVersion the version of the SDK
+   * @param jsonPath the file of the nodes of that SDK version
    */
-  @Deprecated(since = "1.10.0", forRemoval = true)
-  public SdkNodeRepository(String sdkVersion, Path jsonPath) throws InstantiationException {
+  protected SdkNodeRepository(final SdkVersion sdkVersion, final Path jsonPath)
+      throws InstantiationException {
     super(sdkVersion, jsonPath);
   }
 

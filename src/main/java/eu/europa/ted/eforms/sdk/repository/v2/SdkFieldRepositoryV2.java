@@ -17,9 +17,10 @@ import java.nio.file.Path;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
 import eu.europa.ted.eforms.sdk.SdkConstants;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
 import eu.europa.ted.eforms.sdk.component.SdkComponentType;
 import eu.europa.ted.eforms.sdk.entity.SdkField;
@@ -51,17 +52,14 @@ public class SdkFieldRepositoryV2 extends SdkFieldRepository {
 
   /**
    * @param sdkVersion the version of the SDK
-   * @param sdkPath the folder of the SDK
+   * @param sdkFolder the folder of the SDK, which holds its fields, codelists and notice-types
+   *        folders
    * @param nodeRepository the nodes of the same SDK, to link each field to its parent node; may be
    *        null to leave the parent nodes unlinked
    */
-  // The constructor of the base class is deprecated because applications should not choose the
-  // file to read. They use SdkRepositoryFactory, which creates this class, and this class passes
-  // the file of its own SDK version.
-  @SuppressWarnings("removal")
-  public SdkFieldRepositoryV2(final String sdkVersion, final Path sdkPath,
+  public SdkFieldRepositoryV2(final SdkVersion sdkVersion, final Path sdkFolder,
       final SdkNodeRepository nodeRepository) throws InstantiationException {
-    super(sdkVersion, sdkPath.resolve(SdkConstants.SdkResource.FIELDS_FWD_FIELDS_JSON.getPath()),
+    super(sdkVersion, sdkFolder.resolve(SdkConstants.SdkResource.FIELDS_FWD_FIELDS_JSON.getPath()),
         nodeRepository);
   }
 

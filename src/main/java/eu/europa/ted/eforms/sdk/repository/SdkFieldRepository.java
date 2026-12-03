@@ -6,9 +6,10 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
 import eu.europa.ted.eforms.sdk.SdkConstants;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.entity.SdkEntityFactory;
 import eu.europa.ted.eforms.sdk.entity.SdkField;
 
@@ -18,7 +19,7 @@ import eu.europa.ted.eforms.sdk.entity.SdkField;
  * <p>
  * Each SDK version keeps its fields in its own file. The repository of an SDK version, which knows
  * that file, is given by
- * {@link SdkRepositoryFactory#getSdkFieldRepository(String, Path, SdkNodeRepository)}.
+ * {@link SdkRepositoryFactory#getSdkFieldRepository(SdkVersion, Path, SdkNodeRepository)}.
  * </p>
  */
 public class SdkFieldRepository extends MapFromJson<SdkField> {
@@ -37,31 +38,15 @@ public class SdkFieldRepository extends MapFromJson<SdkField> {
   private Map<String, String> stableIds;
 
   /**
-   * Creates the repository of the fields of the given file.
+   * Creates the repository of the fields of the given file, for the repository of an SDK version.
    *
-   * @deprecated Use
-   *             {@link SdkRepositoryFactory#getSdkFieldRepository(String, Path, SdkNodeRepository)},
-   *             which reads the fields of an SDK version from the folder of that SDK. This
-   *             constructor reads only the file it is given: given the fields/fwd/fields.json of
-   *             SDK 2, it reads neither the stable identifiers nor the disclosure fields.
+   * @param sdkVersion the version of the SDK
+   * @param jsonPath the file of the fields of that SDK version
+   * @param nodeRepository the nodes of the same SDK, to link each field to its parent node; may be
+   *        null to leave the parent nodes unlinked
    */
-  @Deprecated(since = "1.10.0", forRemoval = true)
-  public SdkFieldRepository(String sdkVersion, Path jsonPath) throws InstantiationException {
-    super(sdkVersion, jsonPath);
-  }
-
-  /**
-   * Creates the repository of the fields of the given file, each linked to its parent node.
-   *
-   * @deprecated Use
-   *             {@link SdkRepositoryFactory#getSdkFieldRepository(String, Path, SdkNodeRepository)},
-   *             which reads the fields of an SDK version from the folder of that SDK. This
-   *             constructor reads only the file it is given: given the fields/fwd/fields.json of
-   *             SDK 2, it reads neither the stable identifiers nor the disclosure fields.
-   */
-  @Deprecated(since = "1.10.0", forRemoval = true)
-  public SdkFieldRepository(String sdkVersion, Path jsonPath, SdkNodeRepository nodeRepository)
-      throws InstantiationException {
+  protected SdkFieldRepository(final SdkVersion sdkVersion, final Path jsonPath,
+      final SdkNodeRepository nodeRepository) throws InstantiationException {
     super(sdkVersion, jsonPath, nodeRepository);
   }
 

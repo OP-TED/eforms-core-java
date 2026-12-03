@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * A node is something like a section. Nodes can be parents of other nodes or parents of fields.
@@ -28,10 +28,10 @@ public abstract class SdkNode implements Comparable<SdkNode> {
   }
 
   protected SdkNode(JsonNode node) {
-    this.id = node.get("id").asText(null);
-    this.parentId = node.has("parentId") ? node.get("parentId").asText(null) : null;
-    this.xpathAbsolute = node.get("xpathAbsolute").asText(null);
-    this.xpathRelative = node.get("xpathRelative").asText(null);
+    this.id = node.get("id").asString(null);
+    this.parentId = node.has("parentId") ? node.get("parentId").asString(null) : null;
+    this.xpathAbsolute = node.get("xpathAbsolute").asString(null);
+    this.xpathRelative = node.get("xpathRelative").asString(null);
     this.repeatable =
         node.hasNonNull("repeatable") && node.get("repeatable").asBoolean(false);
   }

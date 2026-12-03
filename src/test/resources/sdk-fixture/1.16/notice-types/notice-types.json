@@ -1,0 +1,7 @@
+{
+  "noticeSubTypes" : [ {
+    "subTypeId" : "1",
+    "documentType" : "PIN",
+    "type" : "planning"
+  } ]
+}
