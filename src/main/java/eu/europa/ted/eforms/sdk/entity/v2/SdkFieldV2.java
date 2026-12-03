@@ -1,7 +1,7 @@
 package eu.europa.ted.eforms.sdk.entity.v2;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
 import eu.europa.ted.eforms.sdk.component.SdkComponentType;
 import eu.europa.ted.eforms.sdk.entity.v1.SdkFieldV1;
@@ -67,7 +67,7 @@ public class SdkFieldV2 extends SdkFieldV1 {
     if (valueNode == null) {
       return null;
     }
-    return valueNode.get("id").asText(null);
+    return valueNode.get("id").asString(null);
   }
 
   /**
@@ -116,6 +116,6 @@ public class SdkFieldV2 extends SdkFieldV1 {
     if (disclosureControl == null || !disclosureControl.hasNonNull(property)) {
       return null;
     }
-    return disclosureControl.get(property).asText(null);
+    return disclosureControl.get(property).asString(null);
   }
 }
