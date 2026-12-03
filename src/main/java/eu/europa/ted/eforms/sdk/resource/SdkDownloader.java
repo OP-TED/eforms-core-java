@@ -65,7 +65,7 @@ public class SdkDownloader {
         logger.debug("Successfully downloaded eForms SDK [{}] onto [{}].", artifactVersion,
             sdkDir.toAbsolutePath());
 
-        createVersionFile(artifactVersion, sdkDir);
+        writeVersionFile(artifactVersion, sdkDir);
       }
     } catch (IOException e) {
       logger.debug("Failed to download eForms SDK with base version {}: {}", sdkVersion,
@@ -162,25 +162,45 @@ public class SdkDownloader {
     downloadSdk(new SdkVersion(sdkVersion), rootDir, includeSnapshots);
   }
 
-  private static Path createVersionFile(final SdkVersion sdkVersion, final Path sdkDir)
+  /**
+   * Writes the version that was unpacked into the VERSION file of the SDK folder.
+   * {@link #sdkExistsAt(SdkVersion, Path)} reads this file to avoid unpacking the same version
+   * again.
+   *
+   * <p>
+   * This replaces the VERSION file of the SDK package. Some published packages contain the text
+   * {@code ${project.version}} in that file instead of their version (TEDEFO-5428). If the library
+   * kept that file, every later call would unpack the SDK again.
+   * </p>
+   *
+   * @param sdkVersion The version that was unpacked.
+   * @param sdkDir The folder of the SDK.
+   * @throws IOException If the file cannot be written.
+   */
+  private static void writeVersionFile(final SdkVersion sdkVersion, final Path sdkDir)
       throws IOException {
     Path versionFilePath = Path.of(sdkDir.toString(), "VERSION");
 
-    if (!Files.exists(versionFilePath)) {
-      logger.debug("Creating version file [{}] for SDK [{}]", versionFilePath, sdkVersion);
-
-      Files.createFile(versionFilePath);
-      Files.writeString(versionFilePath, sdkVersion.toString());
-
-      logger.debug("Successfully created version file [{}] for SDK [{}]", versionFilePath,
-          sdkVersion);
-    }
-
-    return versionFilePath;
+    logger.debug("Writing version file [{}] for SDK [{}]", versionFilePath, sdkVersion);
+    Files.writeString(versionFilePath, sdkVersion.toString());
   }
 
+  /**
+   * Tells whether the SDK folder already holds the given version, so that it does not need to be
+   * unpacked again.
+   *
+   * <p>
+   * A snapshot is always unpacked again, because a newer build of the same snapshot version may be
+   * available. Before TEDEFO-5429, the VERSION file of the snapshot packages was wrong, so the
+   * library unpacked them again at every call; this keeps that behaviour.
+   * </p>
+   *
+   * @param sdkVersion The version to look for.
+   * @param sdkDir The folder of the SDK.
+   * @return True if the folder holds the given version and it is not a snapshot.
+   */
   private static boolean sdkExistsAt(final SdkVersion sdkVersion, final Path sdkDir) {
-    if (sdkVersion == null || sdkDir == null) {
+    if (sdkVersion == null || sdkDir == null || sdkVersion.isSnapshot()) {
       return false;
     }
 

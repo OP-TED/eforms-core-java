@@ -26,6 +26,10 @@ These changes are on the `develop` branch and will be part of the next pre-relea
 - `SdkVersion` is serialisable.
 - For classes that extend this library: `SdkComponentType.DATA_TYPE_REPOSITORY` and the classes `SdkDataTypeRepositoryV1` and `SdkDataTypeRepositoryV2` give the data types of each major version; `SdkDataTypeRepository` has a protected constructor that takes the content of a data-types file, and protected `readResource()` and `readSdkFile(Path)` that read it; `SdkComponentFactory` has a protected `isSupported(SdkVersion, SdkComponentType)`.
 
+## Corrections
+
+- `SdkDownloader` no longer unpacks an SDK again at every call when the `VERSION` file of its package is wrong. Some published SDK packages, such as 1.16.0 and 2.0.0-alpha.6, contain `${project.version}` in that file instead of their version. The library now writes the version it unpacked into the file, so a folder that holds such an SDK is unpacked once more and then reused. A snapshot is still unpacked again at every call, so that you always get its latest build.
+
 # eForms Core Library 2.0.0-alpha.1 Release Notes
 
 The eForms Core Library is a collection of utilities used by the EFX Toolkit for Java Developers and other eForms applications.
