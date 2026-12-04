@@ -14,6 +14,7 @@
 package eu.europa.ted.eforms.sdk.repository.v2;
 
 import java.nio.file.Path;
+import tools.jackson.databind.JsonNode;
 import eu.europa.ted.eforms.sdk.SdkConstants;
 import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
@@ -26,6 +27,14 @@ import eu.europa.ted.eforms.sdk.repository.SdkDataTypeRepository;
 @SdkComponent(versions = {"2"}, componentType = SdkComponentType.DATA_TYPE_REPOSITORY)
 public class SdkDataTypeRepositoryV2 extends SdkDataTypeRepository {
   private static final long serialVersionUID = 1L;
+
+  /**
+   * @param sdkVersion the version of the SDK
+   * @param json the content of fields/fwd/data-types.json of that SDK version
+   */
+  public SdkDataTypeRepositoryV2(final SdkVersion sdkVersion, final JsonNode json) {
+    super(json);
+  }
 
   /**
    * @param sdkVersion the version of the SDK

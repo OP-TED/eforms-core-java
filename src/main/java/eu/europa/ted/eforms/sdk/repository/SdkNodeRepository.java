@@ -36,6 +36,19 @@ public class SdkNodeRepository extends MapFromJson<SdkNode> {
   private Map<String, String> stableIds;
 
   /**
+   * Creates the repository of the nodes of the given content of the file of the nodes, for the
+   * repository of an SDK version.
+   *
+   * @param sdkVersion the version of the SDK
+   * @param json the content of the file of the nodes of that SDK version
+   * @throws InstantiationException if a node cannot be created for this SDK version
+   */
+  protected SdkNodeRepository(final SdkVersion sdkVersion, final JsonNode json)
+      throws InstantiationException {
+    super(sdkVersion, json);
+  }
+
+  /**
    * Creates the repository of the nodes of the given file, for the repository of an SDK version.
    *
    * @param sdkVersion the version of the SDK
