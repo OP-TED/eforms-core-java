@@ -32,6 +32,16 @@ public class SdkNodeRepositoryV2 extends SdkNodeRepository {
 
   /**
    * @param sdkVersion the version of the SDK
+   * @param json the content of fields/fwd/nodes.json of that SDK version
+   * @throws InstantiationException if a node cannot be created for this SDK version
+   */
+  public SdkNodeRepositoryV2(final SdkVersion sdkVersion, final JsonNode json)
+      throws InstantiationException {
+    super(sdkVersion, json);
+  }
+
+  /**
+   * @param sdkVersion the version of the SDK
    * @param sdkFolder the folder of the SDK, which holds its fields, codelists and notice-types
    *        folders
    */

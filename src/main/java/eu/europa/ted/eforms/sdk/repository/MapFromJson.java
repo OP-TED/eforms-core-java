@@ -32,6 +32,21 @@ public abstract class MapFromJson<T> extends HashMap<String, T> {
     throw new UnsupportedOperationException();
   }
 
+  /**
+   * Creates the map from the content of a file of the SDK, already read, such as an application
+   * receives it instead of a folder.
+   *
+   * @param sdkVersion the version of the SDK
+   * @param json the content of the file
+   * @param context what the subclass needs besides the content, such as the nodes of the SDK
+   * @throws InstantiationException if an entity cannot be created for this SDK version
+   */
+  protected MapFromJson(final SdkVersion sdkVersion, final JsonNode json, final Object... context)
+      throws InstantiationException {
+    this.sdkVersion = sdkVersion;
+    populateMap(json, context);
+  }
+
   protected MapFromJson(final SdkVersion sdkVersion, final Path jsonPath)
       throws InstantiationException {
     this.sdkVersion = sdkVersion;

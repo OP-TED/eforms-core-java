@@ -17,6 +17,15 @@ public class SdkNoticeTypeRepository extends MapFromJson<SdkNoticeSubtype> {
 
   /**
    * @param sdkVersion the version of the SDK
+   * @param json the content of the notice-types.json of that SDK version
+   */
+  SdkNoticeTypeRepository(final SdkVersion sdkVersion, final JsonNode json)
+      throws InstantiationException {
+    super(sdkVersion, json);
+  }
+
+  /**
+   * @param sdkVersion the version of the SDK
    * @param jsonPath the notice-types.json of that SDK version
    */
   SdkNoticeTypeRepository(final SdkVersion sdkVersion, final Path jsonPath)

@@ -28,6 +28,17 @@ public class SdkDataTypeRepositoryV1 extends SdkDataTypeRepository {
   private static final long serialVersionUID = 1L;
 
   /**
+   * The list built into this library: SDK 1 has no file of data types.
+   *
+   * @param sdkVersion the version of the SDK
+   */
+  // The parameter is unused. It is declared because SdkRepositoryFactory creates its components
+  // with the version of the SDK.
+  public SdkDataTypeRepositoryV1(final SdkVersion sdkVersion) {
+    super(readResource());
+  }
+
+  /**
    * @param sdkVersion the version of the SDK
    * @param sdkFolder the folder of the SDK, which holds its fields, codelists and notice-types
    *        folders
@@ -35,6 +46,6 @@ public class SdkDataTypeRepositoryV1 extends SdkDataTypeRepository {
   // Both parameters are unused: SDK 1 has no file of data types. They are declared because
   // SdkRepositoryFactory creates the data types of every SDK version with the same arguments.
   public SdkDataTypeRepositoryV1(final SdkVersion sdkVersion, final Path sdkFolder) {
-    super(readResource());
+    this(sdkVersion);
   }
 }

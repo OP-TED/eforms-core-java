@@ -38,6 +38,21 @@ public class SdkFieldRepository extends MapFromJson<SdkField> {
   private Map<String, String> stableIds;
 
   /**
+   * Creates the repository of the fields of the given content of the file of the fields, for the
+   * repository of an SDK version.
+   *
+   * @param sdkVersion the version of the SDK
+   * @param json the content of the file of the fields of that SDK version
+   * @param nodeRepository the nodes of the same SDK, to link each field to its parent node; may be
+   *        null to leave the parent nodes unlinked
+   * @throws InstantiationException if a field cannot be created for this SDK version
+   */
+  protected SdkFieldRepository(final SdkVersion sdkVersion, final JsonNode json,
+      final SdkNodeRepository nodeRepository) throws InstantiationException {
+    super(sdkVersion, json, nodeRepository);
+  }
+
+  /**
    * Creates the repository of the fields of the given file, for the repository of an SDK version.
    *
    * @param sdkVersion the version of the SDK

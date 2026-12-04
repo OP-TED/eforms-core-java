@@ -14,6 +14,7 @@
 package eu.europa.ted.eforms.sdk.repository.v2;
 
 import java.nio.file.Path;
+import java.text.MessageFormat;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -52,6 +53,18 @@ public class SdkFieldRepositoryV2 extends SdkFieldRepository {
 
   /**
    * @param sdkVersion the version of the SDK
+   * @param json the content of fields/fwd/fields.json of that SDK version
+   * @param nodeRepository the nodes of the same SDK, to link each field to its parent node; may be
+   *        null to leave the parent nodes unlinked
+   * @throws InstantiationException if a field cannot be created for this SDK version
+   */
+  public SdkFieldRepositoryV2(final SdkVersion sdkVersion, final JsonNode json,
+      final SdkNodeRepository nodeRepository) throws InstantiationException {
+    super(sdkVersion, json, nodeRepository);
+  }
+
+  /**
+   * @param sdkVersion the version of the SDK
    * @param sdkFolder the folder of the SDK, which holds its fields, codelists and notice-types
    *        folders
    * @param nodeRepository the nodes of the same SDK, to link each field to its parent node; may be
@@ -66,6 +79,14 @@ public class SdkFieldRepositoryV2 extends SdkFieldRepository {
   @Override
   protected void populateMap(final JsonNode json, final Object... context)
       throws InstantiationException {
+    if (json.has(SdkConstants.FIELDS_JSON_XML_STRUCTURE_KEY)) {
+      // SDK 2 also publishes fields/fields.json, in the format of SDK 1, which gives the disclosure
+      // fields in the privacy block of each field: this repository would not read them.
+      throw new InstantiationException(MessageFormat.format(
+          "The fields of SDK [{0}] are read from {1}, not from fields/fields.json, which is in the"
+              + " format of SDK 1",
+          this.sdkVersion, SdkConstants.SdkResource.FIELDS_FWD_FIELDS_JSON.getPath()));
+    }
     this.readStableIds(json, DEFAULT_DISCLOSURE_FIELD_IDS);
     this.addFields((ArrayNode) json.get(SdkConstants.FIELDS_JSON_FIELDS_KEY),
         nodeRepositoryOf(context));

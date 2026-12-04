@@ -14,6 +14,7 @@
 package eu.europa.ted.eforms.sdk.repository.v1;
 
 import java.nio.file.Path;
+import tools.jackson.databind.JsonNode;
 import eu.europa.ted.eforms.sdk.SdkConstants;
 import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
@@ -26,6 +27,17 @@ import eu.europa.ted.eforms.sdk.repository.SdkNodeRepository;
 @SdkComponent(versions = {"1"}, componentType = SdkComponentType.NODE_REPOSITORY)
 public class SdkNodeRepositoryV1 extends SdkNodeRepository {
   private static final long serialVersionUID = 1L;
+
+  /**
+   * @param sdkVersion the version of the SDK
+   * @param json the content of fields/fields.json of that SDK version, whose xmlStructure lists
+   *        the nodes
+   * @throws InstantiationException if a node cannot be created for this SDK version
+   */
+  public SdkNodeRepositoryV1(final SdkVersion sdkVersion, final JsonNode json)
+      throws InstantiationException {
+    super(sdkVersion, json);
+  }
 
   /**
    * @param sdkVersion the version of the SDK
