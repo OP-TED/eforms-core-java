@@ -14,7 +14,7 @@
 package eu.europa.ted.eforms.sdk.entity;
 
 import java.util.Objects;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Represents an eForms SDK data type.
@@ -50,18 +50,18 @@ public class SdkDataType {
    * Creates a data type from its entry in data-types.json.
    */
   public SdkDataType(final JsonNode dataType) {
-    this.id = dataType.get("type").asText(null);
+    this.id = dataType.get("type").asString(null);
     this.privacyMask =
-        dataType.hasNonNull("maskingValue") ? dataType.get("maskingValue").asText(null) : null;
+        dataType.hasNonNull("maskingValue") ? dataType.get("maskingValue").asString(null) : null;
     final JsonNode attribute = dataType.get("attribute");
     this.attributeName = attribute != null && attribute.hasNonNull("name")
-        ? attribute.get("name").asText(null)
+        ? attribute.get("name").asString(null)
         : null;
     this.attributeType = attribute != null && attribute.hasNonNull("type")
-        ? attribute.get("type").asText(null)
+        ? attribute.get("type").asString(null)
         : null;
     this.listName =
-        dataType.hasNonNull("listName") ? dataType.get("listName").asText(null) : null;
+        dataType.hasNonNull("listName") ? dataType.get("listName").asString(null) : null;
   }
 
   public String getId() {

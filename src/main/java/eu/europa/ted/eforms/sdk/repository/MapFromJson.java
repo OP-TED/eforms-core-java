@@ -7,52 +7,68 @@ import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import eu.europa.ted.eforms.sdk.SdkConstants;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 
 public abstract class MapFromJson<T> extends HashMap<String, T> {
   private static final long serialVersionUID = 1L;
 
   private static final Logger logger = LoggerFactory.getLogger(MapFromJson.class);
 
-  protected final String sdkVersion;
+  protected final SdkVersion sdkVersion;
 
   @SuppressWarnings("unused")
   private MapFromJson() {
     throw new UnsupportedOperationException();
   }
 
-  protected MapFromJson(final String sdkVersion, final Path jsonPath)
+  /**
+   * Creates the map from the content of a file of the SDK, already read, such as an application
+   * receives it instead of a folder.
+   *
+   * @param sdkVersion the version of the SDK
+   * @param json the content of the file
+   * @param context what the subclass needs besides the content, such as the nodes of the SDK
+   * @throws InstantiationException if an entity cannot be created for this SDK version
+   */
+  protected MapFromJson(final SdkVersion sdkVersion, final JsonNode json, final Object... context)
+      throws InstantiationException {
+    this.sdkVersion = sdkVersion;
+    populateMap(json, context);
+  }
+
+  protected MapFromJson(final SdkVersion sdkVersion, final Path jsonPath)
       throws InstantiationException {
     this.sdkVersion = sdkVersion;
 
     try {
       populateMap(jsonPath);
-    } catch (IOException e) {
+    } catch (IOException | JacksonException e) {
       throw new RuntimeException(MessageFormat
-          .format("Failed to set resource filepath to [{0}]. Error was: {1}", jsonPath, e));
+          .format("Failed to set resource filepath to [{0}]. Error was: {1}", jsonPath, e), e);
     }
   }
 
-  protected MapFromJson(final String sdkVersion, final Path jsonPath, final Object... context)
+  protected MapFromJson(final SdkVersion sdkVersion, final Path jsonPath,
+      final Object... context)
       throws InstantiationException {
     this.sdkVersion = sdkVersion;
 
     try {
       populateMap(jsonPath, context);
-    } catch (IOException e) {
+    } catch (IOException | JacksonException e) {
       throw new RuntimeException(MessageFormat
-          .format("Failed to set resource filepath to [{0}]. Error was: {1}", jsonPath, e));
+          .format("Failed to set resource filepath to [{0}]. Error was: {1}", jsonPath, e), e);
     }
   }
 
@@ -111,11 +127,9 @@ public abstract class MapFromJson<T> extends HashMap<String, T> {
 
     // Keep the order of the file, so that what is read back is what the SDK gives.
     final Map<String, String> idByStableId = new LinkedHashMap<>();
-    final Iterator<String> names = stableIds.fieldNames();
-    while (names.hasNext()) {
-      final String stableId = names.next();
+    for (final String stableId : stableIds.propertyNames()) {
       if (stableIds.hasNonNull(stableId)) {
-        idByStableId.put(stableId, stableIds.get(stableId).asText(null));
+        idByStableId.put(stableId, stableIds.get(stableId).asString(null));
       }
     }
     return Collections.unmodifiableMap(idByStableId);
@@ -125,17 +139,8 @@ public abstract class MapFromJson<T> extends HashMap<String, T> {
    * @return A reusable Jackson object mapper instance.
    */
   private static ObjectMapper buildStandardJacksonObjectMapper() {
-    final ObjectMapper mapper = new ObjectMapper();
-    mapper.findAndRegisterModules();
-    mapper.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
-    // https://fasterxml.github.io/jackson-annotations/javadoc/2.7/com/fasterxml/jackson/annotation/JsonInclude.Include.html
-    // Value that indicates that only properties with non-null values are to be
-    // included.
-    mapper.setSerializationInclusion(Include.NON_NULL);
-    // Value that indicates that only properties with null value,
-    // or what is considered empty, are not to be included.
-    mapper.setSerializationInclusion(Include.NON_EMPTY);
-    return mapper;
+    // The defaults of Jackson 2, which Jackson 3 changed in several places.
+    return JsonMapper.builderWithJackson2Defaults().build();
   }
 
   @Override

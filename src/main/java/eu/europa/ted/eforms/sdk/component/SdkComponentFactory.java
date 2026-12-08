@@ -126,15 +126,35 @@ public abstract class SdkComponentFactory {
     });
   }
 
+  /**
+   * @deprecated Use {@link #getComponentImpl(SdkVersion, SdkComponentType, Class, Object...)}.
+   */
+  @Deprecated(since = "2.0.0", forRemoval = true)
   protected <T> T getComponentImpl(String sdkVersion, final SdkComponentType componentType,
       final Class<T> intf, Object... initArgs) throws InstantiationException {
-
     return getComponentImpl(sdkVersion, componentType, "", intf, initArgs);
   }
 
+  /**
+   * @deprecated Use
+   *             {@link #getComponentImpl(SdkVersion, SdkComponentType, String, Class, Object...)}.
+   */
+  @Deprecated(since = "2.0.0", forRemoval = true)
   protected <T> T getComponentImpl(String sdkVersion, final SdkComponentType componentType,
       final String qualifier, final Class<T> intf, Object... initArgs)
       throws InstantiationException {
+    return getComponentImpl(new SdkVersion(sdkVersion), componentType, qualifier, intf, initArgs);
+  }
+
+  protected <T> T getComponentImpl(final SdkVersion sdkVersion,
+      final SdkComponentType componentType, final Class<T> intf, Object... initArgs)
+      throws InstantiationException {
+    return getComponentImpl(sdkVersion, componentType, "", intf, initArgs);
+  }
+
+  protected <T> T getComponentImpl(final SdkVersion sdkVersion,
+      final SdkComponentType componentType, final String qualifier, final Class<T> intf,
+      Object... initArgs) throws InstantiationException {
 
     String normalizedVersion = normalizeVersion(sdkVersion);
 
@@ -172,8 +192,20 @@ public abstract class SdkComponentFactory {
     return descriptor.createInstance(initArgs);
   }
 
-  private static String normalizeVersion(final String sdkVersion) {
-    SdkVersion version = new SdkVersion(sdkVersion);
+  /**
+   * @param sdkVersion the version of the SDK
+   * @param componentType the type of component
+   * @return whether a component of that type, without qualifier, is registered for the major
+   *         version of that SDK
+   */
+  protected boolean isSupported(final SdkVersion sdkVersion,
+      final SdkComponentType componentType) {
+    return Optional.ofNullable(componentsMap.get(normalizeVersion(sdkVersion)))
+        .map(components -> components.containsKey(new ComponentSelector(componentType, "")))
+        .orElse(false);
+  }
+
+  private static String normalizeVersion(final SdkVersion version) {
     int major = Integer.parseInt(version.getMajor());
     if (major > 0) {
       return version.getMajor();

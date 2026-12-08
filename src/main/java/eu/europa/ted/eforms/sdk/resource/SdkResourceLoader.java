@@ -27,26 +27,43 @@ public class SdkResourceLoader {
    */
   public static Path getResourceAsPath(final SdkVersion sdkVersion,
       final PathResource resourceType, String filename, Path sdkRootPath) {
-    Validate.notNull(sdkVersion, "Undefined SDK version");
-
-    final String sdkDir =
-        sdkVersion.isPatch() ? sdkVersion.toString() : sdkVersion.toStringWithoutPatch();
-
     final String resourcePath = Optional.ofNullable(resourceType)
         .map(PathResource::getPath)
         .map(Path::toString)
         .orElse(StringUtils.EMPTY);
 
-    sdkRootPath = ObjectUtils.defaultIfNull(sdkRootPath, SdkConstants.DEFAULT_SDK_ROOT);
-    filename = ObjectUtils.defaultIfNull(filename, StringUtils.EMPTY);
+    filename = ObjectUtils.getIfNull(filename, StringUtils.EMPTY);
 
-    final Path result =
-        Path.of(sdkRootPath.toString(), sdkDir, resourcePath, filename).toAbsolutePath();
+    final Path result = Path.of(folderOf(sdkVersion, sdkRootPath).toString(), resourcePath,
+        filename);
 
     Validate.isTrue(Files.exists(result),
         MessageFormat.format("Resource [{0}] does not exist", result));
 
     return result;
+  }
+
+  /**
+   * Returns the folder of the given SDK version under the root SDK folder: the folder that
+   * {@link SdkDownloader} creates for that version. The folder is not required to exist: whoever
+   * reads from it reports what is missing.
+   *
+   * @param sdkVersion The target SDK version
+   * @param sdkRootPath Path of the root SDK folder; the default root if null
+   * @return The folder of that SDK version
+   */
+  public static Path getSdkFolder(final SdkVersion sdkVersion, final Path sdkRootPath) {
+    return folderOf(sdkVersion, sdkRootPath);
+  }
+
+  private static Path folderOf(final SdkVersion sdkVersion, final Path sdkRootPath) {
+    Validate.notNull(sdkVersion, "Undefined SDK version");
+
+    final String sdkDir =
+        sdkVersion.isPatch() ? sdkVersion.toString() : sdkVersion.toStringWithoutPatch();
+
+    return Path.of(ObjectUtils.getIfNull(sdkRootPath, SdkConstants.DEFAULT_SDK_ROOT).toString(),
+        sdkDir).toAbsolutePath();
   }
 
   public static Path getResourceAsPath(final SdkVersion sdkVersion,

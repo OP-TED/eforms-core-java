@@ -1,6 +1,6 @@
 package eu.europa.ted.eforms.sdk.entity.v2;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import eu.europa.ted.eforms.sdk.component.SdkComponent;
 import eu.europa.ted.eforms.sdk.component.SdkComponentType;
 import eu.europa.ted.eforms.sdk.entity.v1.SdkNoticeSubtypeV1;

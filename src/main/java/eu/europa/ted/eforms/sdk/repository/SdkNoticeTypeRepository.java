@@ -1,9 +1,10 @@
 package eu.europa.ted.eforms.sdk.repository;
 
 import java.nio.file.Path;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
 import eu.europa.ted.eforms.sdk.SdkConstants;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.entity.SdkEntityFactory;
 import eu.europa.ted.eforms.sdk.entity.SdkNoticeSubtype;
 
@@ -14,7 +15,21 @@ import eu.europa.ted.eforms.sdk.entity.SdkNoticeSubtype;
 public class SdkNoticeTypeRepository extends MapFromJson<SdkNoticeSubtype> {
   private static final long serialVersionUID = 1L;
 
-  public SdkNoticeTypeRepository(String sdkVersion, Path jsonPath) throws InstantiationException {
+  /**
+   * @param sdkVersion the version of the SDK
+   * @param json the content of the notice-types.json of that SDK version
+   */
+  SdkNoticeTypeRepository(final SdkVersion sdkVersion, final JsonNode json)
+      throws InstantiationException {
+    super(sdkVersion, json);
+  }
+
+  /**
+   * @param sdkVersion the version of the SDK
+   * @param jsonPath the notice-types.json of that SDK version
+   */
+  SdkNoticeTypeRepository(final SdkVersion sdkVersion, final Path jsonPath)
+      throws InstantiationException {
     super(sdkVersion, jsonPath);
   }
 

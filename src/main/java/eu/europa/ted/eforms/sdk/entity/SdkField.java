@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import eu.europa.ted.eforms.xpath.XPathInfo;
 import eu.europa.ted.eforms.xpath.XPathProcessor;
 
@@ -131,11 +131,11 @@ public abstract class SdkField implements Comparable<SdkField> {
   }
 
   protected SdkField(final JsonNode fieldNode) {
-    this.id = fieldNode.get("id").asText(null);
-    this.parentNodeId = fieldNode.get("parentNodeId").asText(null);
-    this.xpathAbsolute = fieldNode.get("xpathAbsolute").asText(null);
-    this.xpathRelative = fieldNode.get("xpathRelative").asText(null);
-    this.type = fieldNode.get("type").asText(null);
+    this.id = fieldNode.get("id").asString(null);
+    this.parentNodeId = fieldNode.get("parentNodeId").asString(null);
+    this.xpathAbsolute = fieldNode.get("xpathAbsolute").asString(null);
+    this.xpathRelative = fieldNode.get("xpathRelative").asString(null);
+    this.type = fieldNode.get("type").asString(null);
     this.codelistId = extractCodelistId(fieldNode);
     this.repeatable = extractRepeatable(fieldNode);
     this.privacyCode = this.extractDisclosureGroupId(fieldNode);
@@ -143,8 +143,8 @@ public abstract class SdkField implements Comparable<SdkField> {
     this.withholdingCondition = this.extractWithholdingCondition(fieldNode);
     this.undisclosedFieldSelector = this.extractUndisclosedFieldSelector(fieldNode);
     this.attributes = extractAttributes(fieldNode);
-    this.attributeOf = fieldNode.has("attributeOf") ? fieldNode.get("attributeOf").asText(null) : null;
-    this.attributeName = fieldNode.has("attributeName") ? fieldNode.get("attributeName").asText(null) : null;
+    this.attributeOf = fieldNode.has("attributeOf") ? fieldNode.get("attributeOf").asString(null) : null;
+    this.attributeName = fieldNode.has("attributeName") ? fieldNode.get("attributeName").asString(null) : null;
   }
 
   protected List<String> extractAttributes(final JsonNode fieldNode) {
@@ -154,7 +154,8 @@ public abstract class SdkField implements Comparable<SdkField> {
     }
     List<String> result = new ArrayList<>();
     for (JsonNode attr : attributesNode) {
-      result.add(attr.asText());
+      // As Jackson 2 read it: "null" for a JSON null, an empty string for an object or array.
+      result.add(attr.isNull() ? "null" : attr.asString(""));
     }
     return Collections.unmodifiableList(result);
   }
@@ -170,7 +171,7 @@ public abstract class SdkField implements Comparable<SdkField> {
       return null;
     }
 
-    return valueNode.get("id").asText(null);
+    return valueNode.get("id").asString(null);
   }
 
   protected boolean extractRepeatable(final JsonNode fieldNode) {
@@ -199,7 +200,7 @@ public abstract class SdkField implements Comparable<SdkField> {
    */
   protected String extractDisclosureGroupId(final JsonNode fieldNode) {
     final JsonNode privacyNode = fieldNode.get("privacy");
-    return privacyNode != null ? privacyNode.get("code").asText(null) : null;
+    return privacyNode != null ? privacyNode.get("code").asString(null) : null;
   }
 
   /**
@@ -249,11 +250,11 @@ public abstract class SdkField implements Comparable<SdkField> {
       return null;
     }
 
-    final String privacyCodeFieldId = privacyNode.get("unpublishedFieldId").asText(null);
-    final String justificationCodeFieldId = privacyNode.get("reasonCodeFieldId").asText(null);
+    final String privacyCodeFieldId = privacyNode.get("unpublishedFieldId").asString(null);
+    final String justificationCodeFieldId = privacyNode.get("reasonCodeFieldId").asString(null);
     final String justificationDescriptionFieldId =
-        privacyNode.get("reasonDescriptionFieldId").asText(null);
-    final String publicationDateFieldId = privacyNode.get("publicationDateFieldId").asText(null);
+        privacyNode.get("reasonDescriptionFieldId").asString(null);
+    final String publicationDateFieldId = privacyNode.get("publicationDateFieldId").asString(null);
 
     return new PrivacySettings(privacyCodeFieldId, justificationCodeFieldId,
         justificationDescriptionFieldId, publicationDateFieldId);

@@ -4,6 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import org.junit.jupiter.api.Test;
 
 public class SdkVersionTest {
@@ -75,5 +80,32 @@ public class SdkVersionTest {
     assert(new SdkVersion("1.2.3").compareTo(new SdkVersion("1.2.3-SNAPSHOT")) > 0);
     assert(new SdkVersion("1.2.3").compareTo(new SdkVersion("1.2.3-rc.3")) > 0);
     assert(new SdkVersion("2.0.0").compareTo(new SdkVersion("2.0.0-alpha.1")) > 0);
+  }
+
+  /** A version read back after serialisation is the same version. */
+  @Test
+  void testASerialisedVersionIsReadBackUnchanged() throws IOException, ClassNotFoundException {
+    for (final String text : new String[] {"1.13.2", "2.0.0-alpha.1", "1.13", "eforms-sdk-2.0"}) {
+      final SdkVersion version = new SdkVersion(text);
+      final SdkVersion readBack = serialiseAndRead(version);
+
+      assertEquals(version, readBack, text);
+      assertEquals(version.toString(), readBack.toString(), text);
+      assertEquals(version.toStringWithoutPatch(), readBack.toStringWithoutPatch(), text);
+      assertEquals(version.isPatch(), readBack.isPatch(), text);
+      assertEquals(0, version.compareTo(readBack), text);
+    }
+  }
+
+  private static SdkVersion serialiseAndRead(final SdkVersion version)
+      throws IOException, ClassNotFoundException {
+    final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    try (ObjectOutputStream out = new ObjectOutputStream(bytes)) {
+      out.writeObject(version);
+    }
+    try (ObjectInputStream in =
+        new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+      return (SdkVersion) in.readObject();
+    }
   }
 }

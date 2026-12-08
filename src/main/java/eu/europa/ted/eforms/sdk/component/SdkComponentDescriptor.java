@@ -84,9 +84,13 @@ public class SdkComponentDescriptor<T> implements Serializable {
       return constructor.newInstance(initArgs);
     } catch (SecurityException | IllegalAccessException | IllegalArgumentException
         | InvocationTargetException e) {
-      throw new InstantiationException(MessageFormat.format(
+      // An exception thrown by the constructor itself arrives wrapped, without a message of its own
+      final Throwable reason = e instanceof InvocationTargetException ? e.getCause() : e;
+      final InstantiationException failure = new InstantiationException(MessageFormat.format(
           "Failed to instantiate [{0}] as SDK component type [{1}] for SDK [{2}]. Error was: {3}",
-          implType, componentType, sdkVersion, e.getMessage()));
+          implType, componentType, sdkVersion, reason));
+      failure.initCause(reason);
+      throw failure;
     }
   }
 

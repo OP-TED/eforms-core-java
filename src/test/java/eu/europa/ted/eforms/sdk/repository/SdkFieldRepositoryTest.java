@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.entity.SdkField;
 import eu.europa.ted.eforms.sdk.entity.v1.SdkFieldV1;
 import eu.europa.ted.eforms.sdk.entity.v2.SdkFieldV2;
@@ -32,13 +33,13 @@ import eu.europa.ted.eforms.sdk.entity.v2.SdkFieldV2;
 class SdkFieldRepositoryTest {
 
   /** SDK 1 publishes its fields in fields/fields.json. */
-  private static final String SDK_1 = "1.16";
+  private static final SdkVersion SDK_1 = new SdkVersion("1.16");
 
   /** SDK 2 publishes its fields in fields/fwd/fields.json. */
-  private static final String SDK_2 = "2.0";
+  private static final SdkVersion SDK_2 = new SdkVersion("2.0");
 
   /**
-   * The folders of the SDKs, one per version. The two hold different fields on purpose, so that a
+   * The root SDK folder, which holds one folder per SDK version. The two hold different fields on purpose, so that a
    * test can tell which one was read.
    */
   private static final Path SDK_ROOT = Path.of("src", "test", "resources", "sdk-fixture");
@@ -47,21 +48,20 @@ class SdkFieldRepositoryTest {
   private static final String FIELD_OF_THE_FWD_FILE = "BT-Fwd-Only";
 
   /**
-   * The fields of SDK 2 without their map of stable identifiers, as in an SDK exported without it,
-   * such as 2.0.0-alpha.5.
+   * The root of an SDK 2 whose fields come without their map of stable identifiers, as in an SDK
+   * exported without it, such as 2.0.0-alpha.5.
    */
-  private static final String SDK_2_WITHOUT_STABLE_IDS = "2.0-without-stable-ids";
+  private static final Path SDK_ROOT_WITHOUT_STABLE_IDS =
+      Path.of("src", "test", "resources", "sdk-fixture-without-stable-ids");
 
   private static SdkFieldRepository ofSdk1() throws InstantiationException {
-    final Path sdk = SDK_ROOT.resolve(SDK_1);
-    return SdkRepositoryFactory.getSdkFieldRepository(SDK_1, sdk,
-        SdkRepositoryFactory.getSdkNodeRepository(SDK_1, sdk));
+    return SdkRepositoryFactory.getSdkFieldRepository(SDK_1, SDK_ROOT,
+        SdkRepositoryFactory.getSdkNodeRepository(SDK_1, SDK_ROOT));
   }
 
   private static SdkFieldRepository ofSdk2() throws InstantiationException {
-    final Path sdk = SDK_ROOT.resolve(SDK_2);
-    return SdkRepositoryFactory.getSdkFieldRepository(SDK_2, sdk,
-        SdkRepositoryFactory.getSdkNodeRepository(SDK_2, sdk));
+    return SdkRepositoryFactory.getSdkFieldRepository(SDK_2, SDK_ROOT,
+        SdkRepositoryFactory.getSdkNodeRepository(SDK_2, SDK_ROOT));
   }
 
   @Test
@@ -209,7 +209,7 @@ class SdkFieldRepositoryTest {
   @Test
   void testTheDisclosureFieldsDefaultWhenTheSdkGivesNoStableIds() throws InstantiationException {
     final SdkFieldRepository fields = SdkRepositoryFactory.getSdkFieldRepository(SDK_2,
-        SDK_ROOT.resolve(SDK_2_WITHOUT_STABLE_IDS), null);
+        SDK_ROOT_WITHOUT_STABLE_IDS, null);
 
     assertEquals("BT-198-notice", fields.getFieldIdByStableId("disclosureDate"));
     assertNull(fields.getFieldIdByStableId("noticeSubType"),
@@ -251,9 +251,9 @@ class SdkFieldRepositoryTest {
   @Test
   void testWithoutTheNodesTheFieldsHaveNoParentNode() throws InstantiationException {
     final SdkFieldRepository ofSdk1 =
-        SdkRepositoryFactory.getSdkFieldRepository(SDK_1, SDK_ROOT.resolve(SDK_1), null);
+        SdkRepositoryFactory.getSdkFieldRepository(SDK_1, SDK_ROOT, null);
     final SdkFieldRepository ofSdk2 =
-        SdkRepositoryFactory.getSdkFieldRepository(SDK_2, SDK_ROOT.resolve(SDK_2), null);
+        SdkRepositoryFactory.getSdkFieldRepository(SDK_2, SDK_ROOT, null);
 
     assertNull(ofSdk1.get("BT-Plain").getParentNode());
     assertNull(ofSdk2.get("BT-Plain").getParentNode());
@@ -281,42 +281,5 @@ class SdkFieldRepositoryTest {
 
     assertTrue(ofSdk1 instanceof SdkFieldV1, "SDK 1 gives " + ofSdk1.getClass());
     assertTrue(ofSdk2 instanceof SdkFieldV2, "SDK 2 gives " + ofSdk2.getClass());
-  }
-
-  /** The constructor that takes a fields.json reads the file it is given. */
-  @Test
-  @SuppressWarnings("removal")
-  void testTheConstructorReadsTheFileItIsGiven() throws InstantiationException {
-    SdkFieldRepository fields = new SdkFieldRepository(SDK_1,
-        SDK_ROOT.resolve(Path.of("1.16", "fields", "fields.json")));
-
-    assertEquals(4, fields.size());
-    assertEquals("con-esti", fields.get("BT-Withheld").getPrivacyCode());
-  }
-
-  /**
-   * The EFX Toolkit still reads the fields of SDK 2 from fields/fields.json, with the constructor
-   * that takes the file. There an SDK 2 field takes repeatable from the object, its code list from
-   * codeList, and its privacy code and disclosure fields from its privacy block.
-   */
-  @Test
-  @SuppressWarnings("removal")
-  void testSdk2FieldsJsonIsReadWithItsPrivacyBlocks() throws InstantiationException {
-    final Path fieldsJson = SDK_ROOT.resolve(Path.of(SDK_2, "fields", "fields.json"));
-    final SdkFieldRepository fields = new SdkFieldRepository(SDK_2, fieldsJson,
-        new SdkNodeRepository(SDK_2, fieldsJson));
-
-    assertTrue(fields.get("BT-Plain") instanceof SdkFieldV2);
-    assertTrue(fields.get("BT-Plain").isRepeatable());
-    assertFalse(fields.get("BT-Withheld").isRepeatable());
-    assertEquals("non-publication-justification", fields.get("BT-197-notice").getCodelistId());
-    assertEquals("con-esti", fields.get("BT-Withheld").getPrivacyCode());
-    final SdkField.PrivacySettings privacy = fields.get("BT-Withheld").getPrivacySettings();
-    assertEquals("BT-195-notice", privacy.getPrivacyCodeField().getId());
-    assertEquals("BT-197-notice", privacy.getJustificationCodeField().getId());
-    assertEquals("BT-196-notice", privacy.getJustificationDescriptionField().getId());
-    assertEquals("BT-198-notice", privacy.getPublicationDateField().getId());
-    assertEquals("measure", fields.get("BT-Measure").getType(),
-        "SDK 2 separates duration from measure, whichever file it is read from");
   }
 }
