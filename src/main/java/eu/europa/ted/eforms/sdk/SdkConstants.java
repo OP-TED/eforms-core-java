@@ -26,9 +26,18 @@ public class SdkConstants {
   public static final String DATA_TYPES_JSON_FILE_NAME = "data-types.json";
   public static final String DATA_TYPES_JSON_DATA_TYPES_KEY = "dataTypes";
   public static final String BUSINESS_TERMS_JSON_FILE_NAME = "business-terms.json";
-  public static final String BUSINESS_ENTITIES_PROPERTIES_JSON_FILE_NAME = "business-entities-properties.json";
-  public static final String BUSINESS_ENTITIES_HIERARCHIES_JSON_FILE_NAME = "business-entities-hierarchies.json";
-  public static final String BUSINESS_ENTITIES_COMPOSITION_JSON_FILE_NAME = "business-entities-composition.json";
+
+  /**
+   * TEDEFO-5471: these three file names were previously plural
+   * ("business-entities-properties.json", "business-entities-hierarchies.json",
+   * "business-entities-composition.json") and did not match the actual SDK 2 content, which
+   * uses the singular form below. The previous names had no usages anywhere (grepped across
+   * eforms-sdk-analyzer and eforms-metadata-manager), so this is a safe rename, not a breaking
+   * change.
+   */
+  public static final String BUSINESS_ENTITY_PROPERTIES_JSON_FILE_NAME = "business-entity-properties.json";
+  public static final String BUSINESS_ENTITY_HIERARCHY_JSON_FILE_NAME = "business-entity-hierarchy.json";
+  public static final String BUSINESS_ENTITY_COMPOSITION_JSON_FILE_NAME = "business-entity-composition.json";
 
   public static final String MIGRATION_DIR_NAME = "migration";
   public static final String MIGRATION_JSON_FILE_NAME = "migration.json";
@@ -121,9 +130,9 @@ public class SdkConstants {
      */
     FIELDS_JSON(Path.of(FIELDS_DIR_NAME, FIELDS_JSON_FILE_NAME)),
 
-    FIELDS_FWD_BUSINESS_ENTITIES_COMPOSITION(Path.of(FIELDS_DIR_NAME, FWD_DIR_NAME, BUSINESS_ENTITIES_COMPOSITION_JSON_FILE_NAME)),
-    FIELDS_FWD_BUSINESS_ENTITIES_HIERARCHIES(Path.of(FIELDS_DIR_NAME, FWD_DIR_NAME, BUSINESS_ENTITIES_HIERARCHIES_JSON_FILE_NAME)),
-    FIELDS_FWD_BUSINESS_ENTITIES_PROPERTIES(Path.of(FIELDS_DIR_NAME, FWD_DIR_NAME, BUSINESS_ENTITIES_PROPERTIES_JSON_FILE_NAME)),
+    FIELDS_FWD_BUSINESS_ENTITY_COMPOSITION(Path.of(FIELDS_DIR_NAME, FWD_DIR_NAME, BUSINESS_ENTITY_COMPOSITION_JSON_FILE_NAME)),
+    FIELDS_FWD_BUSINESS_ENTITY_HIERARCHY(Path.of(FIELDS_DIR_NAME, FWD_DIR_NAME, BUSINESS_ENTITY_HIERARCHY_JSON_FILE_NAME)),
+    FIELDS_FWD_BUSINESS_ENTITY_PROPERTIES(Path.of(FIELDS_DIR_NAME, FWD_DIR_NAME, BUSINESS_ENTITY_PROPERTIES_JSON_FILE_NAME)),
     FIELDS_FWD_BUSINESS_TERMS(Path.of(FIELDS_DIR_NAME, FWD_DIR_NAME, BUSINESS_TERMS_JSON_FILE_NAME)),
     FIELDS_FWD_DATA_TYPES(Path.of(FIELDS_DIR_NAME, FWD_DIR_NAME, DATA_TYPES_JSON_FILE_NAME)),
 
