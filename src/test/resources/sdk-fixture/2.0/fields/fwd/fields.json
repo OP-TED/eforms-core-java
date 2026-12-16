@@ -91,5 +91,38 @@
     "xpathRelative" : "efac:FieldsPrivacy/efbc:PublicationDate",
     "type" : "date",
     "repeatable" : false
+  }, {
+    "id" : "BT-Amount",
+    "parentNodeId" : "ND-Lot",
+    "xpathAbsolute" : "/*/cac:ProcurementProjectLot/cbc:Amount",
+    "xpathRelative" : "cbc:Amount",
+    "type" : "amount",
+    "attributes" : [ "BT-Amount-Currency" ],
+    "repeatable" : false
+  }, {
+    "id" : "BT-Amount-Currency",
+    "parentNodeId" : "ND-Lot",
+    "xpathAbsolute" : "/*/cac:ProcurementProjectLot/cbc:Amount/@currencyID",
+    "xpathRelative" : "cbc:Amount/@currencyID",
+    "type" : "code",
+    "attributeName" : "currencyID",
+    "attributeOf" : "BT-Amount",
+    "repeatable" : false
+  }, {
+    "id" : "BT-Date",
+    "parentNodeId" : "ND-Lot",
+    "xpathAbsolute" : "/*/cac:ProcurementProjectLot/cbc:EndDate",
+    "xpathRelative" : "cbc:EndDate",
+    "type" : "date",
+    "timeFieldId" : "BT-Time",
+    "repeatable" : false
+  }, {
+    "id" : "BT-Time",
+    "parentNodeId" : "ND-Lot",
+    "xpathAbsolute" : "/*/cac:ProcurementProjectLot/cbc:EndTime",
+    "xpathRelative" : "cbc:EndTime",
+    "type" : "time",
+    "dateFieldId" : "BT-Date",
+    "repeatable" : false
   } ]
 }

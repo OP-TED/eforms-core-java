@@ -14,12 +14,14 @@
 package eu.europa.ted.eforms.sdk.repository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -153,25 +155,57 @@ class SdkRepositoryFromContentTest {
     assertTrue(e.getMessage().contains("data-types.json"), e.getMessage());
   }
 
-  /** The fields are linked to their attribute fields, both ways; without nodes, to no parent. */
+  /** A field is linked to its attribute fields, and an attribute field to its field. */
   @Test
-  void testTheFields_AreLinkedToTheirAttributes() throws Exception {
-    final JsonNode fieldsJson = new ObjectMapper().readTree("{\"xmlStructure\": [], \"fields\": ["
-        + "{\"id\": \"BT-Amount\", \"parentNodeId\": \"ND-Lot\", \"type\": \"amount\","
-        + " \"xpathAbsolute\": \"/*/cbc:Amount\", \"xpathRelative\": \"cbc:Amount\","
-        + " \"attributes\": [\"BT-Amount-Currency\"]},"
-        + "{\"id\": \"BT-Amount-Currency\", \"parentNodeId\": \"ND-Lot\", \"type\": \"code\","
-        + " \"xpathAbsolute\": \"/*/cbc:Amount/@currencyID\","
-        + " \"xpathRelative\": \"cbc:Amount/@currencyID\", \"attributeOf\": \"BT-Amount\","
-        + " \"attributeName\": \"currencyID\"}]}");
-    final SdkFieldRepository fields =
-        SdkRepositoryFactory.getSdkFieldRepositoryFromJson(SDK_1, fieldsJson, null);
+  void testTheFieldsOfSdk1_AreLinkedToTheirAttributes() throws Exception {
+    final SdkFieldRepository fields = SdkRepositoryFactory.getSdkFieldRepositoryFromJson(SDK_1,
+        read(SDK_1_FOLDER.resolve("fields/fields.json")), null);
     final SdkField amount = fields.get("BT-Amount");
     final SdkField currency = fields.get("BT-Amount-Currency");
-    assertEquals(1, amount.getAttributeFields().size());
-    assertSame(currency, amount.getAttributeFields().get(0));
+    assertEquals(List.of(currency), amount.getAttributeFields());
     assertSame(amount, currency.getAttributeOfField());
-    assertEquals(null, amount.getParentNode());
+    assertNull(amount.getParentNode(), "without nodes, a field has no parent");
+  }
+
+  @Test
+  void testTheFieldsOfSdk2_AreLinkedToTheirAttributes() throws Exception {
+    final SdkFieldRepository fields = SdkRepositoryFactory.getSdkFieldRepositoryFromJson(SDK_2,
+        read(SDK_2_FOLDER.resolve("fields/fwd/fields.json")), null);
+    final SdkField amount = fields.get("BT-Amount");
+    final SdkField currency = fields.get("BT-Amount-Currency");
+    assertEquals(List.of(currency), amount.getAttributeFields());
+    assertSame(amount, currency.getAttributeOfField());
+  }
+
+  /** A date field and its time field are linked to each other; any other field to neither. */
+  @Test
+  void testTheDateAndTimeFieldsOfSdk1_AreLinkedToEachOther() throws Exception {
+    final SdkFieldRepository fields = SdkRepositoryFactory.getSdkFieldRepositoryFromJson(SDK_1,
+        read(SDK_1_FOLDER.resolve("fields/fields.json")), null);
+    final SdkField date = fields.get("BT-Date");
+    final SdkField time = fields.get("BT-Time");
+    assertEquals("BT-Time", date.getTimeFieldId());
+    assertSame(time, date.getTimeField());
+    assertNull(date.getDateField());
+    assertEquals("BT-Date", time.getDateFieldId());
+    assertSame(date, time.getDateField());
+    assertNull(time.getTimeField());
+    assertNull(fields.get("BT-Plain").getDateField());
+    assertNull(fields.get("BT-Plain").getTimeField());
+  }
+
+  @Test
+  void testTheDateAndTimeFieldsOfSdk2_AreLinkedToEachOther() throws Exception {
+    final SdkFieldRepository fields = SdkRepositoryFactory.getSdkFieldRepositoryFromJson(SDK_2,
+        read(SDK_2_FOLDER.resolve("fields/fwd/fields.json")), null);
+    final SdkField date = fields.get("BT-Date");
+    final SdkField time = fields.get("BT-Time");
+    assertEquals("BT-Time", date.getTimeFieldId());
+    assertSame(time, date.getTimeField());
+    assertEquals("BT-Date", time.getDateFieldId());
+    assertSame(date, time.getDateField());
+    assertNull(fields.get("BT-Plain").getDateField());
+    assertNull(fields.get("BT-Plain").getTimeField());
   }
 
   /** SDK 2 also publishes fields/fields.json, in the format of SDK 1, without disclosure data. */

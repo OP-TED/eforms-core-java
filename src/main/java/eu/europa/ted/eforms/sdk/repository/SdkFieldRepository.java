@@ -104,7 +104,7 @@ public class SdkFieldRepository extends MapFromJson<SdkField> {
 
   /**
    * Resolves the fields that each field refers to by identifier: its disclosure fields, its
-   * attribute fields and the field it is an attribute of.
+   * attribute fields, the field it is an attribute of, and the date or time field that goes with it.
    */
   protected void resolveReferences() {
     for (final SdkField sdkField : this.values()) {
@@ -138,6 +138,14 @@ public class SdkFieldRepository extends MapFromJson<SdkField> {
 
       if (sdkField.getAttributeOf() != null) {
         sdkField.setAttributeOfField(this.get(sdkField.getAttributeOf()));
+      }
+
+      if (sdkField.getDateFieldId() != null) {
+        sdkField.setDateField(this.get(sdkField.getDateFieldId()));
+      }
+
+      if (sdkField.getTimeFieldId() != null) {
+        sdkField.setTimeField(this.get(sdkField.getTimeFieldId()));
       }
     }
   }
