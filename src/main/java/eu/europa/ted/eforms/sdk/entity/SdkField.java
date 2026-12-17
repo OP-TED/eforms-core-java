@@ -25,9 +25,13 @@ public abstract class SdkField implements Comparable<SdkField> {
   private final List<String> attributes;
   private final String attributeOf;
   private final String attributeName;
+  private final String dateFieldId;
+  private final String timeFieldId;
   private SdkNode parentNode;
   private List<SdkField> attributeFields;
   private SdkField attributeOfField;
+  private SdkField dateField;
+  private SdkField timeField;
   private XPathInfo xpathInfo;
 
   /**
@@ -128,6 +132,8 @@ public abstract class SdkField implements Comparable<SdkField> {
     this.attributes = Collections.emptyList();
     this.attributeOf = null;
     this.attributeName = null;
+    this.dateFieldId = null;
+    this.timeFieldId = null;
   }
 
   protected SdkField(final JsonNode fieldNode) {
@@ -145,6 +151,8 @@ public abstract class SdkField implements Comparable<SdkField> {
     this.attributes = extractAttributes(fieldNode);
     this.attributeOf = fieldNode.has("attributeOf") ? fieldNode.get("attributeOf").asString(null) : null;
     this.attributeName = fieldNode.has("attributeName") ? fieldNode.get("attributeName").asString(null) : null;
+    this.dateFieldId = fieldNode.has("dateFieldId") ? fieldNode.get("dateFieldId").asString(null) : null;
+    this.timeFieldId = fieldNode.has("timeFieldId") ? fieldNode.get("timeFieldId").asString(null) : null;
   }
 
   protected List<String> extractAttributes(final JsonNode fieldNode) {
@@ -319,6 +327,44 @@ public abstract class SdkField implements Comparable<SdkField> {
 
   public void setAttributeOfField(SdkField attributeOfField) {
     this.attributeOfField = attributeOfField;
+  }
+
+  /**
+   * @return the identifier of the date field that goes with this time field, as the SDK gives it
+   *         ({@code dateFieldId}), or null when this field is not a time field paired with a date
+   */
+  public String getDateFieldId() {
+    return this.dateFieldId;
+  }
+
+  /**
+   * @return the identifier of the time field that goes with this date field, as the SDK gives it
+   *         ({@code timeFieldId}), or null when this field is not a date field paired with a time
+   */
+  public String getTimeFieldId() {
+    return this.timeFieldId;
+  }
+
+  /**
+   * @return the date field that goes with this time field, or null when there is none
+   */
+  public SdkField getDateField() {
+    return this.dateField;
+  }
+
+  public void setDateField(SdkField dateField) {
+    this.dateField = dateField;
+  }
+
+  /**
+   * @return the time field that goes with this date field, or null when there is none
+   */
+  public SdkField getTimeField() {
+    return this.timeField;
+  }
+
+  public void setTimeField(SdkField timeField) {
+    this.timeField = timeField;
   }
 
   /**

@@ -68,7 +68,7 @@ class SdkFieldRepositoryTest {
   void testSdk1ReadsTheFieldsFromFieldsJson() throws InstantiationException {
     SdkFieldRepository fields = ofSdk1();
 
-    assertEquals(4, fields.size());
+    assertEquals(8, fields.size());
     assertNull(fields.get(FIELD_OF_THE_FWD_FILE),
         "the field of fields/fwd/fields.json must not reach SDK 1");
   }
@@ -81,7 +81,7 @@ class SdkFieldRepositoryTest {
   void testSdk2ReadsTheFieldsFromTheFwdFile() throws InstantiationException {
     SdkFieldRepository fields = ofSdk2();
 
-    assertEquals(10, fields.size());
+    assertEquals(14, fields.size());
     assertNotNull(fields.get(FIELD_OF_THE_FWD_FILE),
         "the fields of SDK 2 must come from fields/fwd/fields.json");
   }
