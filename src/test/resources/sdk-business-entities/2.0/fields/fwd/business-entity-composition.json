@@ -1,0 +1,159 @@
+{
+  "id": "Notice",
+  "properties": [
+    {
+      "name": "_privacy_crossBorderLawDescription_",
+      "type": "entity",
+      "entityType": "PrivacySettings",
+      "properties": [
+        {
+          "name": "privacyCode",
+          "type": "primitive",
+          "primitiveType": "code"
+        }
+      ]
+    },
+    {
+      "name": "buyers",
+      "type": "entity",
+      "nodeId": "ND-ContractingParty",
+      "entityType": "Buyer",
+      "properties": [
+        {
+          "name": "_lookup_self_",
+          "type": "entity",
+          "nodeId": "ND-Organization",
+          "entityType": "BuyerOrganisation"
+        },
+        {
+          "name": "_self_",
+          "type": "primitive",
+          "fieldId": "OPT-300-Procedure-Buyer",
+          "primitiveType": "id-ref"
+        },
+        {
+          "name": "address",
+          "type": "entity",
+          "nodeId": "ND-CompanyAddress",
+          "entityType": "CompanyAddress",
+          "properties": [
+            {
+              "name": "addressLine1",
+              "type": "primitive",
+              "fieldId": "BT-510(a)-Organization-Company",
+              "primitiveType": "text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lots",
+      "type": "entity",
+      "nodeId": "ND-Lot",
+      "entityType": "Lot",
+      "properties": [
+        {
+          "name": "procurementScope",
+          "type": "entity",
+          "nodeId": "ND-LotProcurementScope",
+          "entityType": "LotProcurementScope",
+          "properties": [
+            {
+              "name": "duration",
+              "type": "entity",
+              "nodeId": "ND-LotDuration",
+              "entityType": "LotProcurementScope",
+              "properties": [
+                {
+                  "name": "periodNumber",
+                  "type": "primitive",
+                  "fieldId": "BT-36-Lot",
+                  "primitiveType": "duration"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "organisations",
+      "type": "entity",
+      "nodeId": "ND-Organization",
+      "entityType": "Organisation",
+      "properties": [
+        {
+          "name": "address",
+          "type": "entity",
+          "nodeId": "ND-CompanyAddress",
+          "entityType": "CompanyAddress",
+          "properties": [
+            {
+              "name": "addressLine1",
+              "type": "primitive",
+              "fieldId": "BT-510(a)-Organization-Company",
+              "primitiveType": "text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "result",
+      "type": "entity",
+      "nodeId": "ND-NoticeResult",
+      "entityType": "NoticeResult",
+      "properties": [
+        {
+          "name": "lotResults",
+          "type": "entity",
+          "nodeId": "ND-LotResult",
+          "entityType": "LotResult",
+          "properties": [
+            {
+              "name": "_lookup_lotReference_",
+              "type": "entity",
+              "nodeId": "ND-Lot",
+              "entityType": "Lot"
+            },
+            {
+              "name": "lotReference",
+              "type": "primitive",
+              "fieldId": "BT-13713-LotResult",
+              "primitiveType": "id-ref"
+            }
+          ]
+        },
+        {
+          "name": "tenderingParties",
+          "type": "entity",
+          "nodeId": "ND-TenderingParty",
+          "entityType": "TenderingParty",
+          "properties": [
+            {
+              "name": "subContractors",
+              "type": "entity",
+              "nodeId": "ND-SubContractor",
+              "entityType": "SubContractor",
+              "properties": [
+                {
+                  "name": "mainContractors",
+                  "type": "primitive",
+                  "fieldId": "OPT-301-Tenderer-MainCont",
+                  "primitiveType": "id-ref"
+                },
+                {
+                  "name": "_lookup_mainContractors_",
+                  "type": "entity",
+                  "nodeId": "ND-Organization",
+                  "entityType": "Organisation"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

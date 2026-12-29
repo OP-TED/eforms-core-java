@@ -1,0 +1,142 @@
+{
+  "properties": [
+    {
+      "name": "_lookup_self_",
+      "entityId": "Buyer",
+      "entityType": "BuyerOrganisation",
+      "repeatable": false
+    },
+    {
+      "name": "_self_",
+      "entityId": "Buyer",
+      "entityType": "BuyerOrganisation",
+      "businessTermId": "OPT-300",
+      "dataType": "id-ref",
+      "repeatable": true
+    },
+    {
+      "name": "address",
+      "entityId": "Buyer",
+      "entityType": "CompanyAddress",
+      "repeatable": false,
+      "inherits": "Organisation"
+    },
+    {
+      "name": "addressLine1",
+      "entityId": "CompanyAddress",
+      "businessTermId": "BT-510",
+      "dataType": "text",
+      "repeatable": false,
+      "inherits": "Address"
+    },
+    {
+      "name": "procurementScope",
+      "entityId": "Lot",
+      "entityType": "LotProcurementScope",
+      "repeatable": false
+    },
+    {
+      "name": "periodNumber",
+      "entityId": "LotDuration",
+      "businessTermId": "BT-36",
+      "dataType": "number",
+      "repeatable": false,
+      "inherits": "Duration"
+    },
+    {
+      "name": "duration",
+      "entityId": "LotProcurementScope",
+      "entityType": "LotDuration",
+      "repeatable": false
+    },
+    {
+      "name": "_lookup_lotReference_",
+      "entityId": "LotResult",
+      "entityType": "Lot",
+      "repeatable": false
+    },
+    {
+      "name": "lotReference",
+      "entityId": "LotResult",
+      "entityType": "Lot",
+      "businessTermId": "BT-13713",
+      "dataType": "id-ref",
+      "repeatable": false
+    },
+    {
+      "name": "_privacy_crossBorderLawDescription_",
+      "entityId": "Notice",
+      "entityType": "PrivacySettings",
+      "repeatable": false
+    },
+    {
+      "name": "buyers",
+      "entityId": "Notice",
+      "entityType": "Buyer",
+      "repeatable": true
+    },
+    {
+      "name": "lots",
+      "entityId": "Notice",
+      "entityType": "Lot",
+      "repeatable": true
+    },
+    {
+      "name": "organisations",
+      "entityId": "Notice",
+      "entityType": "Organisation",
+      "repeatable": true
+    },
+    {
+      "name": "result",
+      "entityId": "Notice",
+      "entityType": "NoticeResult",
+      "repeatable": false
+    },
+    {
+      "name": "lotResults",
+      "entityId": "NoticeResult",
+      "entityType": "LotResult",
+      "repeatable": true
+    },
+    {
+      "name": "tenderingParties",
+      "entityId": "NoticeResult",
+      "entityType": "TenderingParty",
+      "repeatable": true
+    },
+    {
+      "name": "address",
+      "entityId": "Organisation",
+      "entityType": "CompanyAddress",
+      "repeatable": false
+    },
+    {
+      "name": "privacyCode",
+      "entityId": "PrivacySettings",
+      "businessTermId": "BT-195",
+      "dataType": "code",
+      "repeatable": false
+    },
+    {
+      "name": "_lookup_mainContractors_",
+      "entityId": "SubContractor",
+      "entityType": "Organisation",
+      "repeatable": false
+    },
+    {
+      "name": "mainContractors",
+      "entityId": "SubContractor",
+      "entityType": "Tenderer",
+      "businessTermId": "OPT-301",
+      "dataType": "id-ref",
+      "repeatable": true
+    },
+    {
+      "name": "subContractors",
+      "entityId": "TenderingParty",
+      "entityType": "SubContractor",
+      "repeatable": true
+    }
+  ]
+}

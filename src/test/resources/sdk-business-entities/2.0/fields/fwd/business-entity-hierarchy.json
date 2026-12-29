@@ -1,0 +1,281 @@
+{
+  "hierarchy": [
+    {
+      "id": "Address",
+      "name": "Address",
+      "description": "Base address structure for any party or person",
+      "labelId": "business-entity|name|Address",
+      "repeatable": false,
+      "changeIdentification": {
+        "identifyInChangeNotice": false,
+        "useInstanceIdentifier": false
+      }
+    },
+    {
+      "id": "Buyer",
+      "parentId": "BuyerOrganisation",
+      "name": "Buyer",
+      "description": "An organisation acting in the role of a buyer",
+      "labelId": "business-entity|name|Buyer",
+      "repeatable": true,
+      "nodeId": "ND-ContractingParty",
+      "changeIdentification": {
+        "identifyInChangeNotice": true,
+        "useInstanceIdentifier": false,
+        "changeIdentifier": "BUYER"
+      },
+      "instanceIdentifier": {
+        "referencedBusinessEntityId": "Organisation",
+        "identifierFieldId": "OPT-300-Procedure-Buyer",
+        "captionFieldId": "BT-500-Organization-Company"
+      }
+    },
+    {
+      "id": "BuyerOrganisation",
+      "parentId": "Organisation",
+      "name": "Buyer Organisation",
+      "description": "An organisation when acting as a buyer",
+      "labelId": "business-entity|name|BuyerOrganisation",
+      "repeatable": true,
+      "nodeId": "ND-Organization",
+      "changeIdentification": {
+        "identifyInChangeNotice": false,
+        "useInstanceIdentifier": false
+      }
+    },
+    {
+      "id": "CompanyAddress",
+      "parentId": "Address",
+      "name": "Company Address",
+      "description": "Extended address for organisations and touchpoints with department name",
+      "labelId": "business-entity|name|CompanyAddress",
+      "repeatable": false,
+      "changeIdentification": {
+        "identifyInChangeNotice": false,
+        "useInstanceIdentifier": false
+      }
+    },
+    {
+      "id": "Duration",
+      "name": "Duration",
+      "description": "Duration information for a procurement (start date, end date, period)",
+      "labelId": "business-entity|name|Duration",
+      "repeatable": false,
+      "changeIdentification": {
+        "identifyInChangeNotice": false,
+        "useInstanceIdentifier": false
+      }
+    },
+    {
+      "id": "EconomicOperator",
+      "parentId": "Organisation",
+      "name": "Economic Operator",
+      "description": "An organisation acting as an economic operator (seller-side)",
+      "labelId": "business-entity|name|EconomicOperator",
+      "repeatable": true,
+      "nodeId": "ND-Organization",
+      "changeIdentification": {
+        "identifyInChangeNotice": false,
+        "useInstanceIdentifier": false
+      }
+    },
+    {
+      "id": "Lot",
+      "parentId": "Section",
+      "name": "Lot",
+      "description": "A lot within a procurement procedure",
+      "labelId": "business-entity|name|Lot",
+      "repeatable": true,
+      "nodeId": "ND-Lot",
+      "changeIdentification": {
+        "identifyInChangeNotice": true,
+        "useInstanceIdentifier": true
+      },
+      "instanceIdentifier": {
+        "prefix": "LOT",
+        "schemeName": "Lot",
+        "identifierFieldId": "BT-137-Lot",
+        "captionFieldId": "BT-21-Lot"
+      }
+    },
+    {
+      "id": "LotDuration",
+      "parentId": "Duration",
+      "name": "Lot Duration",
+      "description": "Duration with additional info, specific to Lot context",
+      "labelId": "business-entity|name|LotDuration",
+      "repeatable": false,
+      "changeIdentification": {
+        "identifyInChangeNotice": false,
+        "useInstanceIdentifier": false
+      }
+    },
+    {
+      "id": "LotProcurementScope",
+      "parentId": "PartProcurementScope",
+      "name": "Lot Procurement Scope",
+      "description": "Full procurement scope for Lot level with all properties including options, renewals, and strategic procurement",
+      "labelId": "business-entity|name|LotProcurementScope",
+      "repeatable": false,
+      "changeIdentification": {
+        "identifyInChangeNotice": false,
+        "useInstanceIdentifier": false
+      }
+    },
+    {
+      "id": "LotResult",
+      "parentId": "Section",
+      "name": "Lot Result",
+      "description": "Outcome of the procurement procedure for a given lot (BG-137)",
+      "labelId": "business-entity|name|LotResult",
+      "repeatable": true,
+      "nodeId": "ND-LotResult",
+      "changeIdentification": {
+        "identifyInChangeNotice": true,
+        "useInstanceIdentifier": true
+      },
+      "instanceIdentifier": {
+        "prefix": "RES",
+        "schemeName": "result",
+        "identifierFieldId": "OPT-322-LotResult",
+        "captionFieldId": "BT-13713-LotResult"
+      }
+    },
+    {
+      "id": "Notice",
+      "parentId": "Section",
+      "name": "Notice",
+      "description": "Root entity aggregating all top-level entities",
+      "labelId": "business-entity|name|Notice",
+      "repeatable": false,
+      "nodeId": "ND-Root",
+      "changeIdentification": {
+        "identifyInChangeNotice": false,
+        "useInstanceIdentifier": false
+      }
+    },
+    {
+      "id": "NoticeResult",
+      "parentId": "Section",
+      "name": "Notice Result",
+      "description": "Outcome of the procurement procedure for all lots listed in the notice",
+      "labelId": "business-entity|name|NoticeResult",
+      "repeatable": false,
+      "nodeId": "ND-NoticeResult",
+      "changeIdentification": {
+        "identifyInChangeNotice": true,
+        "useInstanceIdentifier": false,
+        "changeIdentifier": "RESULT"
+      }
+    },
+    {
+      "id": "Organisation",
+      "parentId": "Section",
+      "name": "Organisation",
+      "description": "An organisation involved in procurement",
+      "labelId": "business-entity|name|Organisation",
+      "repeatable": true,
+      "nodeId": "ND-Organization",
+      "changeIdentification": {
+        "identifyInChangeNotice": true,
+        "useInstanceIdentifier": true
+      },
+      "instanceIdentifier": {
+        "prefix": "ORG",
+        "schemeName": "organization",
+        "identifierFieldId": "OPT-200-Organization-Company",
+        "captionFieldId": "BT-500-Organization-Company"
+      }
+    },
+    {
+      "id": "PartProcurementScope",
+      "parentId": "ProcurementScope",
+      "name": "Part Procurement Scope",
+      "description": "Procurement scope for Part level with classification and SME suitability properties",
+      "labelId": "business-entity|name|PartProcurementScope",
+      "repeatable": false,
+      "changeIdentification": {
+        "identifyInChangeNotice": false,
+        "useInstanceIdentifier": false
+      }
+    },
+    {
+      "id": "PrivacySettings",
+      "name": "Privacy Settings",
+      "description": "Privacy control for withholdable fields",
+      "labelId": "business-entity|name|PrivacySettings",
+      "repeatable": false,
+      "changeIdentification": {
+        "identifyInChangeNotice": false,
+        "useInstanceIdentifier": false
+      }
+    },
+    {
+      "id": "ProcurementScope",
+      "name": "Procurement Scope",
+      "description": "Procurement scope: what is being procured, classifications, value, duration",
+      "labelId": "business-entity|name|ProcurementScope",
+      "repeatable": false,
+      "changeIdentification": {
+        "identifyInChangeNotice": false,
+        "useInstanceIdentifier": false
+      }
+    },
+    {
+      "id": "Section",
+      "name": "Section",
+      "description": "Base entity for referenceable notice sections with identifiers",
+      "labelId": "business-entity|name|Section",
+      "repeatable": false,
+      "changeIdentification": {
+        "identifyInChangeNotice": false,
+        "useInstanceIdentifier": false
+      }
+    },
+    {
+      "id": "SubContractor",
+      "parentId": "EconomicOperator",
+      "name": "Sub Contractor",
+      "description": "An organisation identified as a subcontractor to a tenderer",
+      "labelId": "business-entity|name|SubContractor",
+      "repeatable": true,
+      "nodeId": "ND-SubContractor",
+      "changeIdentification": {
+        "identifyInChangeNotice": false,
+        "useInstanceIdentifier": false
+      }
+    },
+    {
+      "id": "Tenderer",
+      "parentId": "EconomicOperator",
+      "name": "Tenderer",
+      "description": "An organisation acting as a member of a tendering party",
+      "labelId": "business-entity|name|Tenderer",
+      "repeatable": true,
+      "nodeId": "ND-Tenderer",
+      "changeIdentification": {
+        "identifyInChangeNotice": false,
+        "useInstanceIdentifier": false
+      }
+    },
+    {
+      "id": "TenderingParty",
+      "parentId": "Section",
+      "name": "Tendering Party",
+      "description": "A group of organisations that jointly submitted a tender",
+      "labelId": "business-entity|name|TenderingParty",
+      "repeatable": true,
+      "nodeId": "ND-TenderingParty",
+      "changeIdentification": {
+        "identifyInChangeNotice": true,
+        "useInstanceIdentifier": true
+      },
+      "instanceIdentifier": {
+        "prefix": "TPA",
+        "schemeName": "tendering-party",
+        "identifierFieldId": "OPT-210-Tenderer",
+        "captionFieldId": "OPT-211-Tenderer"
+      }
+    }
+  ]
+}

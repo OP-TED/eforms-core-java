@@ -15,25 +15,14 @@ public abstract class SdkNoticeSubtype implements Comparable<SdkNoticeSubtype> {
   private final String subTypeId;
   private final String documentType;
   private final String type;
-  private final String prefix;
-  private final int number;
-  private final String suffix;
+  private final SortKey sortKey;
 
   protected SdkNoticeSubtype(String subTypeId, String documentType, String type) {
     this.subTypeId = subTypeId;
     this.documentType = documentType;
     this.type = type;
 
-    Matcher m = ID_PATTERN.matcher(subTypeId != null ? subTypeId : "");
-    if (m.matches()) {
-      this.prefix = m.group(1);
-      this.number = Integer.parseInt(m.group(2));
-      this.suffix = m.group(3) != null ? m.group(3) : "";
-    } else {
-      this.prefix = subTypeId != null ? subTypeId : "";
-      this.number = 0;
-      this.suffix = "";
-    }
+    this.sortKey = SortKey.of(subTypeId);
   }
 
   protected SdkNoticeSubtype(JsonNode json) {
@@ -79,15 +68,34 @@ public abstract class SdkNoticeSubtype implements Comparable<SdkNoticeSubtype> {
 
   @Override
   public int compareTo(SdkNoticeSubtype o) {
-    int cmp = this.prefix.compareTo(o.prefix);
-    if (cmp != 0) {
-      return cmp;
+    return this.sortKey.compareTo(o.sortKey);
+  }
+
+  /** Compares subtype IDs by prefix, numeric part and suffix, as in {@link #compareTo}. */
+  public static int compareIds(String first, String second) {
+    return SortKey.of(first).compareTo(SortKey.of(second));
+  }
+
+  private record SortKey(String prefix, int number, String suffix) implements Comparable<SortKey> {
+    static SortKey of(String id) {
+      String text = id != null ? id : "";
+      Matcher match = ID_PATTERN.matcher(text);
+      if (!match.matches()) {
+        return new SortKey(text, 0, "");
+      }
+      return new SortKey(match.group(1), Integer.parseInt(match.group(2)),
+          match.group(3) != null ? match.group(3) : "");
     }
-    cmp = Integer.compare(this.number, o.number);
-    if (cmp != 0) {
-      return cmp;
+
+    @Override
+    public int compareTo(SortKey other) {
+      int cmp = this.prefix.compareTo(other.prefix);
+      if (cmp != 0) {
+        return cmp;
+      }
+      cmp = Integer.compare(this.number, other.number);
+      return cmp != 0 ? cmp : this.suffix.compareTo(other.suffix);
     }
-    return this.suffix.compareTo(o.suffix);
   }
 
   @Override

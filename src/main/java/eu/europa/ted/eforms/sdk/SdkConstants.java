@@ -27,16 +27,13 @@ public class SdkConstants {
   public static final String DATA_TYPES_JSON_DATA_TYPES_KEY = "dataTypes";
   public static final String BUSINESS_TERMS_JSON_FILE_NAME = "business-terms.json";
 
-  /**
-   * TEDEFO-5471: these three file names were previously plural
-   * ("business-entities-properties.json", "business-entities-hierarchies.json",
-   * "business-entities-composition.json") and did not match the actual SDK 2 content, which
-   * uses the singular form below. The previous names had no usages anywhere (grepped across
-   * eforms-sdk-analyzer and eforms-metadata-manager), so this is a safe rename, not a breaking
-   * change.
-   */
+  /** File declaring the properties of each business entity in SDK 2. */
   public static final String BUSINESS_ENTITY_PROPERTIES_JSON_FILE_NAME = "business-entity-properties.json";
+
+  /** File defining the business entities and their inheritance in SDK 2. */
   public static final String BUSINESS_ENTITY_HIERARCHY_JSON_FILE_NAME = "business-entity-hierarchy.json";
+
+  /** File describing the Notice composition and its field and node mappings in SDK 2. */
   public static final String BUSINESS_ENTITY_COMPOSITION_JSON_FILE_NAME = "business-entity-composition.json";
 
   public static final String MIGRATION_DIR_NAME = "migration";

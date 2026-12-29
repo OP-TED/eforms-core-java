@@ -17,9 +17,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import eu.europa.ted.eforms.sdk.SdkVersion;
 import eu.europa.ted.eforms.sdk.entity.SdkField;
 import eu.europa.ted.eforms.sdk.entity.v1.SdkFieldV1;
@@ -62,6 +66,49 @@ class SdkFieldRepositoryTest {
   private static SdkFieldRepository ofSdk2() throws InstantiationException {
     return SdkRepositoryFactory.getSdkFieldRepository(SDK_2, SDK_ROOT,
         SdkRepositoryFactory.getSdkNodeRepository(SDK_2, SDK_ROOT));
+  }
+
+  @Test
+  void readsAllReferencedBusinessEntitiesInPublishedOrder() throws InstantiationException {
+    final ObjectMapper mapper = new ObjectMapper();
+    final String json = """
+        {"fields":[
+          {"id":"BT-13714-Tender","type":"id-ref","parentNodeId":"ND-LotTender",
+           "xpathAbsolute":"/*/LotTender/TenderLot/ID","xpathRelative":"TenderLot/ID",
+           "referencedBusinessEntityIds":["LotsGroup","Lot"]},
+          {"id":"BT-13713-LotResult","type":"id-ref","parentNodeId":"ND-LotResult",
+           "xpathAbsolute":"/*/LotResult/TenderLot/ID","xpathRelative":"TenderLot/ID",
+           "referencedBusinessEntityIds":["Lot"]}
+        ]}
+        """;
+    for (final SdkVersion version : List.of(SDK_1, SDK_2)) {
+      final ObjectNode content = (ObjectNode) mapper.readTree(json);
+      if (version.equals(SDK_1)) {
+        content.putArray("xmlStructure");
+      }
+      final SdkFieldRepository fields =
+          SdkRepositoryFactory.getSdkFieldRepositoryFromJson(version, content, null);
+      final List<String> targets = fields.get("BT-13714-Tender").getReferencedBusinessEntityIds();
+      assertEquals(List.of("LotsGroup", "Lot"), targets);
+      assertThrows(UnsupportedOperationException.class, () -> targets.add("Part"));
+      assertEquals(List.of("Lot"), fields.get("BT-13713-LotResult").getReferencedBusinessEntityIds());
+    }
+  }
+
+  @Test
+  void directJacksonReadsKeepTheTargetsAndAllowOlderFieldsWithoutThem() {
+    final ObjectMapper mapper = new ObjectMapper();
+    final String field = """
+        {"id":"OPT-301-Lot-DocProvider","type":"id-ref","parentNodeId":"ND-LotTenderingTerms",
+         "xpathAbsolute":"/*/DocumentProviderParty/ID","xpathRelative":"DocumentProviderParty/ID"}
+        """;
+    final ObjectNode content = (ObjectNode) mapper.readTree(field);
+    content.putArray("referencedBusinessEntityIds").add("Organisation").add("Touchpoint");
+    for (final Class<? extends SdkField> type : List.of(SdkFieldV1.class, SdkFieldV2.class)) {
+      assertEquals(List.of("Organisation", "Touchpoint"),
+          mapper.readValue(content.toString(), type).getReferencedBusinessEntityIds());
+      assertEquals(List.of(), mapper.readValue(field, type).getReferencedBusinessEntityIds());
+    }
   }
 
   @Test

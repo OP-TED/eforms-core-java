@@ -1,0 +1,100 @@
+{
+  "fields": [
+    {
+      "id": "BT-137-Lot",
+      "parentNodeId": "ND-Lot",
+      "type": "id",
+      "xpathAbsolute": "/*/cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']/cbc:ID",
+      "xpathRelative": "cbc:ID",
+      "repeatable": false
+    },
+    {
+      "id": "BT-13713-LotResult",
+      "parentNodeId": "ND-LotResult",
+      "type": "id-ref",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:NoticeResult/efac:LotResult/efac:TenderLot/cbc:ID",
+      "xpathRelative": "efac:TenderLot/cbc:ID",
+      "repeatable": false
+    },
+    {
+      "id": "BT-21-Lot",
+      "parentNodeId": "ND-LotProcurementScope",
+      "type": "text-multilingual",
+      "xpathAbsolute": "/*/cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']/cac:ProcurementProject/cbc:Name",
+      "xpathRelative": "cbc:Name",
+      "repeatable": false
+    },
+    {
+      "id": "BT-36-Lot",
+      "parentNodeId": "ND-LotDuration",
+      "type": "duration",
+      "xpathAbsolute": "/*/cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']/cac:ProcurementProject/cac:PlannedPeriod/cbc:DurationMeasure",
+      "xpathRelative": "cbc:DurationMeasure",
+      "repeatable": false
+    },
+    {
+      "id": "BT-500-Organization-Company",
+      "parentNodeId": "ND-Company",
+      "type": "text-multilingual",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:Organizations/efac:Organization/efac:Company/cac:PartyName/cbc:Name",
+      "xpathRelative": "cac:PartyName/cbc:Name",
+      "repeatable": false
+    },
+    {
+      "id": "BT-510(a)-Organization-Company",
+      "parentNodeId": "ND-CompanyAddress",
+      "type": "text",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:Organizations/efac:Organization/efac:Company/cac:PostalAddress/cbc:StreetName",
+      "xpathRelative": "cbc:StreetName",
+      "repeatable": false
+    },
+    {
+      "id": "OPT-200-Organization-Company",
+      "parentNodeId": "ND-Company",
+      "type": "id",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:Organizations/efac:Organization/efac:Company/cac:PartyIdentification/cbc:ID",
+      "xpathRelative": "cac:PartyIdentification/cbc:ID",
+      "repeatable": false
+    },
+    {
+      "id": "OPT-210-Tenderer",
+      "parentNodeId": "ND-TenderingParty",
+      "type": "id",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:NoticeResult/efac:TenderingParty/cbc:ID",
+      "xpathRelative": "cbc:ID",
+      "repeatable": false
+    },
+    {
+      "id": "OPT-211-Tenderer",
+      "parentNodeId": "ND-TenderingParty",
+      "type": "text",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:NoticeResult/efac:TenderingParty/cbc:Name",
+      "xpathRelative": "cbc:Name",
+      "repeatable": false
+    },
+    {
+      "id": "OPT-300-Procedure-Buyer",
+      "parentNodeId": "ND-Buyer",
+      "type": "id-ref",
+      "xpathAbsolute": "/*/cac:ContractingParty/cac:Party/cac:PartyIdentification/cbc:ID",
+      "xpathRelative": "cac:PartyIdentification/cbc:ID",
+      "repeatable": false
+    },
+    {
+      "id": "OPT-301-Tenderer-MainCont",
+      "parentNodeId": "ND-SubContractorTakerReference",
+      "type": "id-ref",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:NoticeResult/efac:TenderingParty/efac:SubContractor/efac:MainContractor/cbc:ID",
+      "xpathRelative": "cbc:ID",
+      "repeatable": false
+    },
+    {
+      "id": "OPT-322-LotResult",
+      "parentNodeId": "ND-LotResult",
+      "type": "id",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:NoticeResult/efac:LotResult/cbc:ID",
+      "xpathRelative": "cbc:ID",
+      "repeatable": false
+    }
+  ]
+}
