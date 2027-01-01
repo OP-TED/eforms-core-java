@@ -214,6 +214,66 @@ public class SdkRepositoryFactory extends SdkComponentFactory {
   }
 
   /**
+   * Loads the business entities for a version under the SDK root.
+   * @param sdkVersion the version of the SDK
+   * @param sdkRootPath the root holding one folder per SDK version
+   * @param fields the fields of the same SDK
+   * @param nodes the nodes of the same SDK
+   * @return the business entities and the composition rooted at Notice
+   * @throws InstantiationException if the version is unsupported or the model cannot be loaded
+   */
+  public static SdkBusinessEntityRepository getSdkBusinessEntityRepository(
+      final SdkVersion sdkVersion, final Path sdkRootPath, final SdkFieldRepository fields,
+      final SdkNodeRepository nodes) throws InstantiationException {
+    return getSdkBusinessEntityRepositoryFromFolder(sdkVersion,
+        SdkResourceLoader.getSdkFolder(sdkVersion, sdkRootPath), fields, nodes);
+  }
+
+  /**
+   * Loads the three business entity files from the folder of one SDK.
+   * @param sdkVersion the version of the SDK
+   * @param sdkFolder the folder containing fields/fwd
+   * @param fields the fields of the same SDK
+   * @param nodes the nodes of the same SDK
+   * @return the business entities and the composition rooted at Notice
+   * @throws InstantiationException if the version is unsupported or the model cannot be loaded
+   */
+  public static SdkBusinessEntityRepository getSdkBusinessEntityRepositoryFromFolder(
+      final SdkVersion sdkVersion, final Path sdkFolder, final SdkFieldRepository fields,
+      final SdkNodeRepository nodes) throws InstantiationException {
+    requireSupport(sdkVersion, SdkComponentType.BUSINESS_ENTITY_REPOSITORY, sdkFolder);
+    Validate.notNull(fields, "Undefined SDK fields");
+    Validate.notNull(nodes, "Undefined SDK nodes");
+    return INSTANCE.getComponentImpl(sdkVersion, SdkComponentType.BUSINESS_ENTITY_REPOSITORY,
+        SdkBusinessEntityRepository.class, sdkVersion, sdkFolder, fields, nodes);
+  }
+
+  /**
+   * Loads the same model from the contents of the three SDK files.
+   * @param sdkVersion the version of the SDK
+   * @param hierarchy the content of business-entity-hierarchy.json
+   * @param properties the content of business-entity-properties.json
+   * @param composition the content of business-entity-composition.json
+   * @param fields the fields of the same SDK
+   * @param nodes the nodes of the same SDK
+   * @return the business entities and the composition rooted at Notice
+   * @throws InstantiationException if the version is unsupported or the model cannot be loaded
+   */
+  public static SdkBusinessEntityRepository getSdkBusinessEntityRepositoryFromJson(
+      final SdkVersion sdkVersion, final JsonNode hierarchy, final JsonNode properties,
+      final JsonNode composition, final SdkFieldRepository fields, final SdkNodeRepository nodes)
+      throws InstantiationException {
+    requireSupport(sdkVersion, SdkComponentType.BUSINESS_ENTITY_REPOSITORY);
+    Validate.notNull(hierarchy, "Undefined business entity hierarchy");
+    Validate.notNull(properties, "Undefined business entity properties");
+    Validate.notNull(composition, "Undefined business entity composition");
+    Validate.notNull(fields, "Undefined SDK fields");
+    Validate.notNull(nodes, "Undefined SDK nodes");
+    return INSTANCE.getComponentImpl(sdkVersion, SdkComponentType.BUSINESS_ENTITY_REPOSITORY,
+        SdkBusinessEntityRepository.class, sdkVersion, hierarchy, properties, composition, fields, nodes);
+  }
+
+  /**
    * @param sdkVersion the version of the SDK
    * @param sdkRootPath the root SDK folder, which holds one folder per SDK version
    * @return the code lists of that SDK, by identifier

@@ -1,9 +1,9 @@
-package eu.europa.ted.eforms.sdk.domain.codelist;
+package eu.europa.ted.eforms.sdk.json.codelist;
 
 import java.io.Serializable;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-public class CodelistForIndex implements Serializable {
+public class CodelistIndexEntry implements Serializable {
   private static final long serialVersionUID = 4221672498810948002L;
 
   private String id;

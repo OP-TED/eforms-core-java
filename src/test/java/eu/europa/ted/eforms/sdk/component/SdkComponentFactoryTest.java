@@ -1,7 +1,9 @@
 package eu.europa.ted.eforms.sdk.component;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import eu.europa.ted.eforms.sdk.SdkVersion;
@@ -33,6 +35,30 @@ class SdkComponentFactoryTest {
     // Qualifier is "other", so we get an instance of ScriptGeneratorSubclass
     assertEquals(ScriptGeneratorSubclass.class, implQualifierOther.getClass());
     assertEquals("Subclass", implQualifierOther.testMethod());
+  }
+
+  @SdkComponent(versions = "2", componentType = SdkComponentType.EFX_EXPRESSION_REWRITER,
+      qualifier = "custom")
+  public static class CustomRewriter implements TestComponent {
+    @Override
+    public String testMethod() {
+      return "custom";
+    }
+  }
+
+  @Test
+  void supportCheckUsesTheSameVersionAndQualifierAsLookup() throws InstantiationException {
+    var factory = new MyComponentFactory();
+    var version = new SdkVersion("2.0.1");
+    var type = SdkComponentType.EFX_EXPRESSION_REWRITER;
+    assertFalse(factory.isSupported(version, type));
+    assertFalse(factory.isSupported(version, type, ""));
+    assertFalse(factory.isSupported(version, type, "other"));
+    assertFalse(factory.isSupported(new SdkVersion("1.0"), type, "custom"));
+    assertTrue(factory.isSupported(version, type, "custom"));
+    assertEquals(CustomRewriter.class,
+        factory.getComponentImpl(version, type, "custom", TestComponent.class).getClass());
+    assertTrue(factory.isSupported(version, SdkComponentType.NODE));
   }
 
   @Test

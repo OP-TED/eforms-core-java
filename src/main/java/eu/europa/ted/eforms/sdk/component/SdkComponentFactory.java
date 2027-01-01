@@ -200,8 +200,22 @@ public abstract class SdkComponentFactory {
    */
   protected boolean isSupported(final SdkVersion sdkVersion,
       final SdkComponentType componentType) {
+    return isSupported(sdkVersion, componentType, "");
+  }
+
+  /**
+   * Check for the same registration that a lookup would use before building its dependencies.
+   * A named implementation can exist even when the SDK has no default for that component.
+   *
+   * @param sdkVersion the version of the SDK
+   * @param componentType the type of component to look up
+   * @param qualifier the requested implementation, or an empty string for the default
+   * @return whether the registry contains this combination of version, type and qualifier
+   */
+  protected boolean isSupported(final SdkVersion sdkVersion,
+      final SdkComponentType componentType, final String qualifier) {
     return Optional.ofNullable(componentsMap.get(normalizeVersion(sdkVersion)))
-        .map(components -> components.containsKey(new ComponentSelector(componentType, "")))
+        .map(components -> components.containsKey(new ComponentSelector(componentType, qualifier)))
         .orElse(false);
   }
 

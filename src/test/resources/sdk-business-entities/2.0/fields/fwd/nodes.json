@@ -1,0 +1,122 @@
+{
+  "nodes": [
+    {
+      "id": "ND-Root",
+      "xpathAbsolute": "/*",
+      "xpathRelative": "/*",
+      "repeatable": false
+    },
+    {
+      "id": "ND-ContractingParty",
+      "parentId": "ND-Root",
+      "xpathAbsolute": "/*/cac:ContractingParty",
+      "xpathRelative": "cac:ContractingParty",
+      "repeatable": true
+    },
+    {
+      "id": "ND-Buyer",
+      "parentId": "ND-ContractingParty",
+      "xpathAbsolute": "/*/cac:ContractingParty/cac:Party",
+      "xpathRelative": "cac:Party",
+      "repeatable": false
+    },
+    {
+      "id": "ND-Lot",
+      "parentId": "ND-Root",
+      "xpathAbsolute": "/*/cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']",
+      "xpathRelative": "cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']",
+      "repeatable": true
+    },
+    {
+      "id": "ND-LotProcurementScope",
+      "parentId": "ND-Lot",
+      "xpathAbsolute": "/*/cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']/cac:ProcurementProject",
+      "xpathRelative": "cac:ProcurementProject",
+      "repeatable": false
+    },
+    {
+      "id": "ND-LotDuration",
+      "parentId": "ND-LotProcurementScope",
+      "xpathAbsolute": "/*/cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']/cac:ProcurementProject/cac:PlannedPeriod",
+      "xpathRelative": "cac:PlannedPeriod",
+      "repeatable": false
+    },
+    {
+      "id": "ND-RootExtension",
+      "parentId": "ND-Root",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension",
+      "xpathRelative": "ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension",
+      "repeatable": false
+    },
+    {
+      "id": "ND-Organizations",
+      "parentId": "ND-RootExtension",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:Organizations",
+      "xpathRelative": "efac:Organizations",
+      "repeatable": false
+    },
+    {
+      "id": "ND-Organization",
+      "parentId": "ND-Organizations",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:Organizations/efac:Organization",
+      "xpathRelative": "efac:Organization",
+      "repeatable": true
+    },
+    {
+      "id": "ND-Company",
+      "parentId": "ND-Organization",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:Organizations/efac:Organization/efac:Company",
+      "xpathRelative": "efac:Company",
+      "repeatable": false
+    },
+    {
+      "id": "ND-CompanyAddress",
+      "parentId": "ND-Company",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:Organizations/efac:Organization/efac:Company/cac:PostalAddress",
+      "xpathRelative": "cac:PostalAddress",
+      "repeatable": false
+    },
+    {
+      "id": "ND-NoticeResult",
+      "parentId": "ND-RootExtension",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:NoticeResult",
+      "xpathRelative": "efac:NoticeResult",
+      "repeatable": false
+    },
+    {
+      "id": "ND-LotResult",
+      "parentId": "ND-NoticeResult",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:NoticeResult/efac:LotResult",
+      "xpathRelative": "efac:LotResult",
+      "repeatable": true
+    },
+    {
+      "id": "ND-TenderingParty",
+      "parentId": "ND-NoticeResult",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:NoticeResult/efac:TenderingParty",
+      "xpathRelative": "efac:TenderingParty",
+      "repeatable": true
+    },
+    {
+      "id": "ND-SubContractor",
+      "parentId": "ND-TenderingParty",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:NoticeResult/efac:TenderingParty/efac:SubContractor",
+      "xpathRelative": "efac:SubContractor",
+      "repeatable": true
+    },
+    {
+      "id": "ND-Tenderer",
+      "parentId": "ND-TenderingParty",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:NoticeResult/efac:TenderingParty/efac:Tenderer",
+      "xpathRelative": "efac:Tenderer",
+      "repeatable": true
+    },
+    {
+      "id": "ND-SubContractorTakerReference",
+      "parentId": "ND-SubContractor",
+      "xpathAbsolute": "/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension/efac:NoticeResult/efac:TenderingParty/efac:SubContractor/efac:MainContractor",
+      "xpathRelative": "efac:MainContractor",
+      "repeatable": true
+    }
+  ]
+}

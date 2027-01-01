@@ -4,7 +4,48 @@ These changes are on the `develop` branch and will be part of the next pre-relea
 
 ## Improvements
 
+- **Register EFX rewriters separately from translators.** The component factory now recognises `EFX_EXPRESSION_REWRITER`, `EFX_RULES_REWRITER` and `EFX_TEMPLATE_REWRITER`. In a subclass of `SdkComponentFactory`, use `isSupported(sdkVersion, componentType, qualifier)` to check for a particular implementation before constructing its dependencies.
+
+- **Read the schema order of a field or node** with `SdkField.getXsdSequenceOrder()` and `SdkNode.getXsdSequenceOrder()`. Both methods return an immutable `List<XsdPosition>`, including intermediate elements. Each record gives the element name and its position within its parent through `elementName()` and `position()`. An absent or incomplete sequence gives an empty list.
+
 - **Date and time fields are paired**: a field reads `dateFieldId` and `timeFieldId` from the fields file, for SDK 1 and SDK 2. `SdkField.getDateFieldId()` gives the date field that the SDK pairs a time field with, and `getTimeFieldId()` the time field paired with a date field, or null. `getDateField()` and `getTimeField()` give the field itself, linked when the repository is built, or null when the SDK does not have it. The EFX Toolkit uses the pair to join a date with its time.
+- **Compare notice subtype identifiers** in SDK order with `SdkNoticeSubtype.compareIds`.
+- **Read the possible targets of a reference field** with `SdkField.getReferencedBusinessEntityIds()`. For SDK 1 and SDK 2, the list follows the order in `fields.json` and is empty when the SDK supplies no IDs.
+
+### Business entities in SDK 2
+
+- **Load the business entity model** with `SdkRepositoryFactory.getSdkBusinessEntityRepository`, `getSdkBusinessEntityRepositoryFromFolder` or `getSdkBusinessEntityRepositoryFromJson`. The new component type is `SdkComponentType.BUSINESS_ENTITY_REPOSITORY`.
+- **Read declarations and the Notice composition separately** through `SdkBusinessEntityRepository` and its SDK 2 implementation `SdkBusinessEntityRepositoryV2`. `getNotice()` returns the Notice business entity with its property declarations. `getNoticeComposition()` returns the top-level properties in composition order. `getNoticeProperty` follows a path through the composition.
+- **Inspect a property** through `SdkBusinessEntityProperty` and its nested types. `Primitive` gives the data type and field. `EntityValued` gives the entity type and node. Only `ContainedEntity` exposes nested properties at the current path. `SdkBusinessEntity.getBaseEntity()` follows inheritance. `SdkBusinessEntityProperty.getEnclosingProperty()` follows containment.
+- **Follow a reference** using the stored reference field and target node on `SdkBusinessEntityProperty.ReferencedEntity` or its subclass `ReferencedSupertype`. `SdkBusinessEntityRepository.getTargetIdentifierField` gives the field to compare on an instance of the target entity. For a tenderer this is the local reference to its organisation. The `sdk.json.businessentity` records retain the original published metadata.
+- **Build the model from SDK records** with `SdkEntityFactory.getSdkBusinessEntities`. It creates `SdkBusinessEntityV2` instances through `SdkComponentType.BUSINESS_ENTITY` and links their base entities, identifiers and property declarations. `getSdkNoticeComposition` uses those entities to resolve the fields and nodes at each path. Both methods take `SdkVersion` first and throw `IllegalArgumentException` for SDK versions without a registered implementation, including SDK 1.
+- **The repository rejects a lookup without a matching reference property.** The error identifies the lookup in the property declarations or its path in the Notice composition. A reference can still have a stored identifier when its target has no node.
+
+## What you need to change
+
+### Codelist index classes
+
+If you use these classes directly, change your imports from `eu.europa.ted.eforms.sdk.domain.codelist` to `eu.europa.ted.eforms.sdk.json.codelist`. Update the class names and recompile.
+
+| Old class | New class |
+|---|---|
+| `CodelistsIndex` | `CodelistIndex` |
+| `CodelistForIndex` | `CodelistIndexEntry` |
+
+### Business entity file names
+
+The old file names did not match the files published under `fields/fwd` in SDK 2. Update references to these `SdkConstants` fields and `SdkConstants.SdkResource` enum values before recompiling.
+
+| Old name | New name |
+|---|---|
+| `BUSINESS_ENTITIES_PROPERTIES_JSON_FILE_NAME` | `BUSINESS_ENTITY_PROPERTIES_JSON_FILE_NAME` |
+| `BUSINESS_ENTITIES_HIERARCHIES_JSON_FILE_NAME` | `BUSINESS_ENTITY_HIERARCHY_JSON_FILE_NAME` |
+| `BUSINESS_ENTITIES_COMPOSITION_JSON_FILE_NAME` | `BUSINESS_ENTITY_COMPOSITION_JSON_FILE_NAME` |
+| `FIELDS_FWD_BUSINESS_ENTITIES_PROPERTIES` | `FIELDS_FWD_BUSINESS_ENTITY_PROPERTIES` |
+| `FIELDS_FWD_BUSINESS_ENTITIES_HIERARCHIES` | `FIELDS_FWD_BUSINESS_ENTITY_HIERARCHY` |
+| `FIELDS_FWD_BUSINESS_ENTITIES_COMPOSITION` | `FIELDS_FWD_BUSINESS_ENTITY_COMPOSITION` |
+
+Java inlines the file name constants, so previously compiled callers keep the old file names. Accessing a removed enum value from previously compiled code can throw `NoSuchFieldError` at runtime.
 
 # eForms Core Library 2.0.0-alpha.2 Release Notes
 

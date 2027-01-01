@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import com.fasterxml.jackson.annotation.JsonSetter;
 import tools.jackson.databind.JsonNode;
 import eu.europa.ted.eforms.xpath.XPathInfo;
 import eu.europa.ted.eforms.xpath.XPathProcessor;
@@ -12,9 +13,11 @@ public abstract class SdkField implements Comparable<SdkField> {
   private final String id;
   private final String xpathAbsolute;
   private final String xpathRelative;
+  private List<XsdPosition> xsdSequenceOrder = List.of();
   private final String parentNodeId;
   private final String type;
   private final String codelistId;
+  private final List<String> referencedBusinessEntityIds;
   private final boolean repeatable;
   private final String privacyCode;
   // Not final: SDK 2 no longer names the disclosure fields per field, so they are filled in after
@@ -118,12 +121,19 @@ public abstract class SdkField implements Comparable<SdkField> {
   protected SdkField(final String id, final String type, final String parentNodeId,
       final String xpathAbsolute, final String xpathRelative, final String codelistId,
       final boolean repeatable) {
+    this(id, type, parentNodeId, xpathAbsolute, xpathRelative, codelistId, repeatable, List.of());
+  }
+
+  protected SdkField(final String id, final String type, final String parentNodeId,
+      final String xpathAbsolute, final String xpathRelative, final String codelistId,
+      final boolean repeatable, final List<String> referencedBusinessEntityIds) {
     this.id = id;
     this.parentNodeId = parentNodeId;
     this.xpathAbsolute = xpathAbsolute;
     this.xpathRelative = xpathRelative;
     this.type = type;
     this.codelistId = codelistId;
+    this.referencedBusinessEntityIds = List.copyOf(referencedBusinessEntityIds);
     this.repeatable = repeatable;
     this.privacyCode = null;
     this.privacySettings = null;
@@ -141,8 +151,12 @@ public abstract class SdkField implements Comparable<SdkField> {
     this.parentNodeId = fieldNode.get("parentNodeId").asString(null);
     this.xpathAbsolute = fieldNode.get("xpathAbsolute").asString(null);
     this.xpathRelative = fieldNode.get("xpathRelative").asString(null);
+    this.readSequenceOrder(fieldNode.get("xsdSequenceOrder"));
     this.type = fieldNode.get("type").asString(null);
     this.codelistId = extractCodelistId(fieldNode);
+    final JsonNode targets = fieldNode.path("referencedBusinessEntityIds");
+    this.referencedBusinessEntityIds = targets.isArray()
+        ? targets.values().stream().map(JsonNode::asString).toList() : List.of();
     this.repeatable = extractRepeatable(fieldNode);
     this.privacyCode = this.extractDisclosureGroupId(fieldNode);
     this.privacySettings = this.extractDisclosureControlFields(fieldNode);
@@ -276,6 +290,21 @@ public abstract class SdkField implements Comparable<SdkField> {
     return this.parentNodeId;
   }
 
+  // The property-based Jackson constructors and the repository's JsonNode constructor
+  // both use the same representation.
+  @JsonSetter("xsdSequenceOrder")
+  private void readSequenceOrder(JsonNode entries) {
+    this.xsdSequenceOrder = XsdSequenceOrder.read(entries);
+  }
+
+  /**
+   * @return the immutable sequence of schema positions from the declared parent node,
+   *         including intermediate elements. An absent or incomplete sequence gives an empty list.
+   */
+  public List<XsdPosition> getXsdSequenceOrder() {
+    return this.xsdSequenceOrder;
+  }
+
   public String getXpathAbsolute() {
     return this.xpathAbsolute;
   }
@@ -299,6 +328,14 @@ public abstract class SdkField implements Comparable<SdkField> {
 
   public String getCodelistId() {
     return this.codelistId;
+  }
+
+  /**
+   * @return the IDs of the business entities this field can reference, in SDK order.
+   *         The list is unmodifiable and empty when the SDK supplies no IDs.
+   */
+  public List<String> getReferencedBusinessEntityIds() {
+    return this.referencedBusinessEntityIds;
   }
 
   public List<String> getAttributes() {

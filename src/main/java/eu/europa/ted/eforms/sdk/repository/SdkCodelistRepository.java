@@ -31,10 +31,10 @@ import com.helger.genericode.v10.Row;
 import com.helger.genericode.v10.SimpleCodeList;
 import com.helger.genericode.v10.Value;
 import eu.europa.ted.eforms.sdk.SdkVersion;
-import eu.europa.ted.eforms.sdk.domain.codelist.CodelistForIndex;
-import eu.europa.ted.eforms.sdk.domain.codelist.CodelistsIndex;
 import eu.europa.ted.eforms.sdk.entity.SdkCodelist;
 import eu.europa.ted.eforms.sdk.entity.SdkEntityFactory;
+import eu.europa.ted.eforms.sdk.json.codelist.CodelistIndex;
+import eu.europa.ted.eforms.sdk.json.codelist.CodelistIndexEntry;
 import eu.europa.ted.util.GenericodeTools;
 
 public class SdkCodelistRepository extends HashMap<String, SdkCodelist> {
@@ -188,11 +188,11 @@ public class SdkCodelistRepository extends HashMap<String, SdkCodelist> {
     final Path indexFile = Path.of(codelistsDir.toString(), "codelists.json");
 
     logger.debug("Loading codelists index from [{}]", indexFile);
-    CodelistsIndex codelistsIndex =
-        createObjectMapper().readValue(indexFile.toFile(), CodelistsIndex.class);
+    CodelistIndex codelistIndex =
+        this.createObjectMapper().readValue(indexFile.toFile(), CodelistIndex.class);
 
     final Map<String, Pair<Path, CodeListDocument>> result = new HashMap<>();
-    codelistsIndex.getCodelists().stream().forEach((CodelistForIndex codelist) -> {
+    codelistIndex.getCodelists().stream().forEach((CodelistIndexEntry codelist) -> {
       final String codelistId = codelist.getId();
       final Path codelistPath = Path.of(codelistsDir.toString(), codelist.getFilename());
 
