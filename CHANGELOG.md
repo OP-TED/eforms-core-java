@@ -4,6 +4,8 @@ These changes are on the `develop` branch and will be part of the next pre-relea
 
 ## Improvements
 
+- **Register EFX rewriters separately from translators.** The component factory now recognises `EFX_EXPRESSION_REWRITER`, `EFX_RULES_REWRITER` and `EFX_TEMPLATE_REWRITER`. In a subclass of `SdkComponentFactory`, use `isSupported(sdkVersion, componentType, qualifier)` to check for a particular implementation before constructing its dependencies.
+
 - **Read the schema order of a field or node** with `SdkField.getXsdSequenceOrder()` and `SdkNode.getXsdSequenceOrder()`. Both methods return an immutable `List<XsdPosition>`, including intermediate elements. Each record gives the element name and its position within its parent through `elementName()` and `position()`. An absent or incomplete sequence gives an empty list.
 
 - **Date and time fields are paired**: a field reads `dateFieldId` and `timeFieldId` from the fields file, for SDK 1 and SDK 2. `SdkField.getDateFieldId()` gives the date field that the SDK pairs a time field with, and `getTimeFieldId()` the time field paired with a date field, or null. `getDateField()` and `getTimeField()` give the field itself, linked when the repository is built, or null when the SDK does not have it. The EFX Toolkit uses the pair to join a date with its time.
